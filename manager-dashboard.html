@@ -673,7 +673,7 @@ const NOTES = [
 
 /* заявки на закупку: заказчик — компания из поля «Компания», поставщик вымышлен */
 const APPS = [
-  { id: "З-1041", subject: "Серверное оборудование", company: "ЕПИР Чувашии", supplier: "ООО «ТеплоПромСервис»", amount: 84000, stage: "Отдел закупок", submittedAt: "2026-12-02T10:15:00+03:00", responsible: "Смирнов А.", dept: "ИТ-отдел", state: "awaiting", dueAt: "2026-12-04T18:00:00+03:00", decidedAt: null },
+  { id: "З-1041", subject: "Серверное оборудование", company: "ЕПИР-Регион", supplier: "ООО «ТеплоПромСервис»", amount: 84000, stage: "Отдел закупок", submittedAt: "2026-12-02T10:15:00+03:00", responsible: "Смирнов А.", dept: "ИТ-отдел", state: "awaiting", dueAt: "2026-12-04T18:00:00+03:00", decidedAt: null },
   { id: "З-1042", subject: "Кабельная продукция", company: "ТЭЦП", supplier: "АО «Приволжская Кабель»", amount: 312000, stage: "Согласование первым замом ИД", submittedAt: "2026-12-05T09:40:00+03:00", responsible: "Кузнецова Е.", dept: "Отдел закупок", state: "awaiting", dueAt: "2026-12-09T18:00:00+03:00", decidedAt: null },
   { id: "З-1043", subject: "Металлопрокат", company: "ЭНР-Сбыт", supplier: "ООО «МеталлПрофиль-НН»", amount: 1250000, stage: "Согласование главным инженером", submittedAt: "2026-12-03T11:20:00+03:00", responsible: "Волков Д.", dept: "ПТО", state: "awaiting", dueAt: "2026-12-05T18:00:00+03:00", decidedAt: null },
   { id: "З-1044", subject: "Насосное оборудование", company: "ПоларСтар", supplier: "ООО «ГидроТехСервис»", amount: 468000, stage: "Общее согласование", submittedAt: "2026-12-06T14:05:00+03:00", responsible: "Орлова Н.", dept: "Снабжение", state: "awaiting", dueAt: "2026-12-10T18:00:00+03:00", decidedAt: null },
@@ -681,16 +681,16 @@ const APPS = [
   { id: "З-1046", subject: "Запорная арматура", company: "ТЭЦП", supplier: "ООО «СпецТехСнаб»", amount: 2100000, stage: "Отдел закупок", submittedAt: "2026-12-04T16:30:00+03:00", responsible: "Кузнецова Е.", dept: "Отдел закупок", state: "awaiting", dueAt: "2026-12-08T18:00:00+03:00", decidedAt: null },
   { id: "З-1047", subject: "Услуги спецтехники", company: "ЦЕРИУС", supplier: "АО «СтройРесурс Поволжье»", amount: 74300, stage: "Черновик", submittedAt: "2026-11-20T09:10:00+03:00", responsible: "Смирнов А.", dept: "Снабжение", state: "rework", dueAt: null, decidedAt: "2026-11-21T12:00:00+03:00" },
   { id: "З-1048", subject: "Трансформаторная подстанция", company: "ЭНР-Сбыт", supplier: "ООО «ВолгаЭнергоКомплект»", amount: 7800000, stage: "Лист согласования заявки", submittedAt: "2026-12-01T10:00:00+03:00", responsible: "Волков Д.", dept: "ПТО", state: "signing", dueAt: null, decidedAt: "2026-12-08T15:30:00+03:00" },
-  { id: "З-1049", subject: "Средства индивидуальной защиты", company: "ЕПИР Чувашии", supplier: "ООО «СпецТехСнаб»", amount: 148000, stage: "Юридический блок", submittedAt: "2026-11-24T11:45:00+03:00", responsible: "Орлова Н.", dept: "Бухгалтерия", state: "payment", dueAt: null, decidedAt: "2026-12-02T17:10:00+03:00" },
+  { id: "З-1049", subject: "Средства индивидуальной защиты", company: "ЕПИР-Регион", supplier: "ООО «СпецТехСнаб»", amount: 148000, stage: "Юридический блок", submittedAt: "2026-11-24T11:45:00+03:00", responsible: "Орлова Н.", dept: "Бухгалтерия", state: "payment", dueAt: null, decidedAt: "2026-12-02T17:10:00+03:00" },
   { id: "З-1050", subject: "Ремонт кровли склада", company: "ПоларСтар", supplier: "АО «СтройРесурс Поволжье»", amount: 12600000, stage: "Лист согласования заявки", submittedAt: "2026-11-28T09:30:00+03:00", responsible: "Волков Д.", dept: "ПТО", state: "signing", dueAt: null, decidedAt: "2026-12-06T12:20:00+03:00" },
   { id: "З-1051", subject: "Лицензии на ПО", company: "ПоларМенеджмент", supplier: "ООО «ТеплоПромСервис»", amount: 320000, stage: "Юридический блок", submittedAt: "2026-11-18T13:05:00+03:00", responsible: "Кузнецова Е.", dept: "ИТ-отдел", state: "payment", dueAt: null, decidedAt: "2026-11-20T16:40:00+03:00" },
   { id: "З-1052", subject: "Поставка кабельных лотков", company: "ТЭЦП", supplier: "АО «Приволжская Кабель»", amount: 58900, stage: "ТЗ согласовано", submittedAt: "2026-11-12T10:20:00+03:00", responsible: "Смирнов А.", dept: "Отдел закупок", state: "done", dueAt: null, decidedAt: "2026-11-28T14:00:00+03:00" },
   { id: "З-1053", subject: "Модернизация щитового оборудования", company: "ЭНР-Сбыт", supplier: "ООО «ВолгаЭнергоКомплект»", amount: 3400000, stage: "ТЗ согласовано", submittedAt: "2026-11-20T15:10:00+03:00", responsible: "Волков Д.", dept: "ПТО", state: "done", dueAt: null, decidedAt: "2026-12-05T11:30:00+03:00" },
-  { id: "З-1054", subject: "Канцелярские товары", company: "ЕПИР Чувашии", supplier: "ООО «СпецТехСнаб»", amount: 42000, stage: "ТЗ отклонено", submittedAt: "2026-11-25T09:50:00+03:00", responsible: "Орлова Н.", dept: "Бухгалтерия", state: "rejected", dueAt: null, decidedAt: "2026-11-27T10:15:00+03:00" },
+  { id: "З-1054", subject: "Канцелярские товары", company: "ЕПИР-Регион", supplier: "ООО «СпецТехСнаб»", amount: 42000, stage: "ТЗ отклонено", submittedAt: "2026-11-25T09:50:00+03:00", responsible: "Орлова Н.", dept: "Бухгалтерия", state: "rejected", dueAt: null, decidedAt: "2026-11-27T10:15:00+03:00" },
   { id: "З-1055", subject: "Ремонт кровли котельной", company: "ТЭЦП", supplier: "АО «СтройРесурс Поволжье»", amount: 890000, stage: "ТЗ отклонено", submittedAt: "2026-11-19T12:35:00+03:00", responsible: "Смирнов А.", dept: "ПТО", state: "rejected", dueAt: null, decidedAt: "2026-11-22T09:40:00+03:00" },
   { id: "З-1056", subject: "Поставка труб", company: "ПоларМенеджмент", supplier: "ООО «МеталлПрофиль-НН»", amount: 246000, stage: "Согласование главным инженером", submittedAt: "2026-12-07T10:40:00+03:00", responsible: "Кузнецова Е.", dept: "Снабжение", state: "awaiting", dueAt: "2026-12-10T18:00:00+03:00", decidedAt: null },
   { id: "З-1057", subject: "Услуги охраны", company: "ЦЕРИУС", supplier: "ООО «ЭнергоМонтажПро»", amount: 540000, stage: "Отдел закупок", submittedAt: "2026-11-26T14:00:00+03:00", responsible: "Орлова Н.", dept: "Бухгалтерия", state: "rework", dueAt: null, decidedAt: "2026-12-01T11:05:00+03:00" },
-  { id: "З-1058", subject: "Аренда спецтехники", company: "ЕПИР Чувашии", supplier: "АО «СтройРесурс Поволжье»", amount: 68000, stage: "ТЗ согласовано", submittedAt: "2026-11-21T09:00:00+03:00", responsible: "Смирнов А.", dept: "Снабжение", state: "done", dueAt: null, decidedAt: "2026-11-30T16:25:00+03:00" }
+  { id: "З-1058", subject: "Аренда спецтехники", company: "ЕПИР-Регион", supplier: "АО «СтройРесурс Поволжье»", amount: 68000, stage: "ТЗ согласовано", submittedAt: "2026-11-21T09:00:00+03:00", responsible: "Смирнов А.", dept: "Снабжение", state: "done", dueAt: null, decidedAt: "2026-11-30T16:25:00+03:00" }
 ];
 
 const META = {
@@ -1208,7 +1208,7 @@ const STAGES = {
   },
   "tz-first": {
     title: "Согласование первым замом ИД", sp: "Техническое задание", sla: SLA1,
-    desc: "Итоговое согласование ТЗ для подразделений, отличных от ЕПИР Чувашии.",
+    desc: "Итоговое согласование ТЗ для подразделений, отличных от ЕПИР-Регион.",
     acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
   },
   "tz-ok": {
