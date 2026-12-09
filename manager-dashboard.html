@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дашборд руководителя — AПЛАТ · Битрикс24</title>
+<style>
+  :root{
+    --bg:#eef2f5;
+    --card:#ffffff;
+    --ink:#2b3642;
+    --ink-soft:#5b6b7b;
+    --muted:#8b98a6;
+    --line:#e6edf2;
+    --line-strong:#d8e2ea;
+    --accent:#2fc6f6;
+    --accent-deep:#0aa6d6;
+    --link:#0b66c3;
+    --green:#9dcf00;
+    --green-deep:#7bab00;
+    --red:#ff5752;
+    --orange:#ffa900;
+    --violet:#8f7cf0;
+    --rail:#1e2836;
+    --rail-2:#283445;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(20,36,54,.05), 0 14px 34px -26px rgba(20,36,54,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(47,198,246,.10), transparent 60%),
+      radial-gradient(900px 500px at 5% 110%, rgba(143,124,240,.07), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Open Sans","Segoe UI",-apple-system,BlinkMacSystemFont,Tahoma,sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--link);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font:inherit;color:inherit;cursor:pointer}
+
+  .app{display:flex;min-height:100vh}
+
+  /* ---------- rail ---------- */
+  .rail{
+    width:76px;flex:0 0 76px;background:linear-gradient(180deg,var(--rail),#18212c);
+    display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 18px;
+    position:sticky;top:0;height:100vh;
+  }
+  .brand{
+    width:42px;height:42px;border-radius:12px;margin-bottom:16px;
+    background:linear-gradient(145deg,#2fc6f6,#0b8fd0);
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;letter-spacing:.5px;
+    box-shadow:0 8px 20px -8px rgba(47,198,246,.9);
+  }
+  .rail-btn{
+    width:52px;height:46px;border:0;background:transparent;border-radius:12px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:#93a3b5;transition:background .18s ease,color .18s ease,transform .18s ease;
+  }
+  .rail-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .rail-btn span{font-size:8.5px;letter-spacing:.2px;font-weight:600}
+  .rail-btn:hover{background:rgba(255,255,255,.07);color:#dbe6f2;transform:translateY(-1px)}
+  .rail-btn.is-active{background:rgba(47,198,246,.16);color:#5fd8ff}
+  .rail-spacer{flex:1}
+  .rail-ava{
+    width:38px;height:38px;border-radius:50%;background:#33465c;color:#e8f6ff;
+    display:grid;place-items:center;font-weight:700;font-size:13px;border:2px solid rgba(255,255,255,.12);
+  }
+
+  /* ---------- shell ---------- */
+  .shell{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{
+    display:flex;align-items:center;gap:18px;padding:16px 28px;
+    background:rgba(255,255,255,.78);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;
+  }
+  .crumbs{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .crumbs b{color:var(--ink-soft);font-weight:600}
+  h1{font-size:21px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.2px}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .portal-chip{
+    display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
+    background:#f2f7fa;border:1px solid var(--line-strong);color:var(--ink-soft);font-size:12px;font-weight:600;
+  }
+  .dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(157,207,0,.18)}
+  .btn{
+    border:1px solid var(--line-strong);background:#fff;border-radius:10px;padding:8px 14px;
+    font-size:13px;font-weight:600;color:var(--ink-soft);transition:.18s ease;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent-deep);box-shadow:0 4px 14px -8px rgba(47,198,246,.8)}
+  .btn-primary{
+    background:linear-gradient(180deg,#38cdfa,#19b6e6);border-color:#19b6e6;color:#fff;
+    box-shadow:0 8px 18px -10px rgba(25,182,230,.9);
+  }
+  .btn-primary:hover{color:#fff;filter:brightness(1.04)}
+
+  main{padding:22px 28px 40px;max-width:1400px;width:100%;margin:0 auto}
+
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+  .kpi{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 18px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+    animation:rise .5s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .kpi::after{
+    content:"";position:absolute;inset:0 0 auto 0;height:3px;
+    background:linear-gradient(90deg,var(--accent),rgba(47,198,246,0));
+    opacity:.9;
+  }
+  .kpi:nth-child(2){animation-delay:.05s}
+  .kpi:nth-child(3){animation-delay:.1s}
+  .kpi:nth-child(4){animation-delay:.15s}
+  .kpi-label{font-size:11.5px;text-transform:uppercase;letter-spacing:.55px;color:var(--muted);font-weight:700}
+  .kpi-value{font-size:34px;font-weight:700;letter-spacing:-1px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi-value small{font-size:14px;font-weight:600;color:var(--ink-soft);letter-spacing:0;margin-left:4px}
+  .kpi-note{font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+  .kpi-note .mark{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+  .kpi-note.warn .mark{background:var(--orange)}
+  .kpi-note.ok .mark{background:var(--green)}
+  .kpi-note.alert .mark{background:var(--red)}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line-strong);margin-bottom:18px}
+  .tab{
+    border:0;background:transparent;padding:11px 16px;font-size:13.5px;font-weight:600;color:var(--muted);
+    position:relative;transition:color .18s ease;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab .count{
+    display:inline-block;margin-left:7px;font-size:11px;padding:1px 7px;border-radius:999px;
+    background:#eef4f8;color:var(--ink-soft);font-weight:700;vertical-align:1px;
+  }
+  .tab.is-active{color:var(--ink)}
+  .tab.is-active::after{
+    content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;
+    background:linear-gradient(90deg,var(--accent),var(--accent-deep));
+  }
+  .tab.is-active .count{background:rgba(47,198,246,.14);color:var(--accent-deep)}
+
+  /* ---------- layout ---------- */
+  .view{display:none;animation:rise .35s ease both}
+  .view.is-active{display:block}
+  .overview-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:18px;align-items:start}
+  .stack{display:flex;flex-direction:column;gap:18px}
+  @media (max-width:1080px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .overview-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    .rail{display:none}
+    main{padding:16px}
+    .topbar{padding:14px 16px}
+    .kpis{grid-template-columns:1fr}
+    .portal-chip{display:none}
+  }
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .card-head{
+    display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);
+  }
+  .card-head h2{font-size:14.5px;margin:0;font-weight:700;letter-spacing:-.1px}
+  .card-head .sub{font-size:12px;color:var(--muted);margin-left:2px}
+  .card-head .grow{flex:1}
+  .link-more{font-size:12.5px;font-weight:600;color:var(--accent-deep);white-space:nowrap}
+  .card-body{padding:6px 8px 10px}
+  .card-body.flush{padding:0}
+
+  /* ---------- task row ---------- */
+  .t-row{
+    display:flex;align-items:flex-start;gap:12px;padding:13px 12px;border-radius:11px;
+    transition:background .16s ease;cursor:pointer;
+  }
+  .t-row:hover{background:#f5fafd}
+  .t-dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:var(--accent)}
+  .t-dot.s2{background:var(--accent)}
+  .t-dot.s6{background:#c3ced8}
+  .t-dot.overdue{background:var(--red)}
+  .t-main{min-width:0;flex:1}
+  .t-title{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.35;display:block}
+  .t-title:hover{color:var(--accent-deep);text-decoration:none}
+  .t-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;
+    background:#eef4f8;color:var(--ink-soft);white-space:nowrap;
+  }
+  .pill.p2{background:rgba(47,198,246,.14);color:#078dbb}
+  .pill.p6{background:#eef1f4;color:#7d8b98}
+  .pill.date{background:#fff6e3;color:#b47600}
+  .pill.date.far{background:#eef4f8;color:#6b7a88}
+  .t-chev{color:#c2ced8;margin-top:2px;flex:0 0 auto}
+  .t-chev svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- notifications ---------- */
+  .n-item{padding:13px 12px;border-radius:11px;display:flex;gap:12px;transition:background .16s ease}
+  .n-item:hover{background:#f5fafd}
+  .n-badge{
+    flex:0 0 auto;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;margin-top:1px;
+  }
+  .n-badge svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .n-badge.bizproc{background:rgba(143,124,240,.13);color:#7a63e8}
+  .n-badge.crm{background:rgba(47,198,246,.14);color:var(--accent-deep)}
+  .n-body{min-width:0;flex:1}
+  .n-top{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .n-kind{font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+  .n-kind.bizproc{color:#7a63e8}
+  .n-kind.crm{color:var(--accent-deep)}
+  .n-time{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .n-text{font-size:13px;line-height:1.5;color:var(--ink-soft)}
+  .n-text a{font-weight:600}
+  .n-author{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+  .date-head{
+    display:flex;align-items:center;gap:10px;padding:12px 14px 6px;font-size:11.5px;font-weight:700;
+    color:var(--muted);text-transform:uppercase;letter-spacing:.5px;
+  }
+  .date-head::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---------- toolbar / chips ---------- */
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+  .chip{
+    border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:6px 13px;
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);transition:.16s ease;
+  }
+  .chip b{font-weight:800;margin-left:5px;color:var(--ink)}
+  .chip:hover{border-color:var(--accent)}
+  .chip.is-active{background:#e9f9ff;border-color:var(--accent);color:var(--accent-deep)}
+  .chip.is-active b{color:var(--accent-deep)}
+  .search{
+    margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line-strong);
+    border-radius:10px;padding:7px 12px;min-width:240px;
+  }
+  .search svg{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
+  .search input{border:0;outline:0;font:inherit;font-size:13px;width:100%;color:var(--ink);background:transparent}
+  .search input::placeholder{color:#a9b6c1}
+
+  /* ---------- breakdown ---------- */
+  .breakdown{padding:14px 18px 18px;display:flex;flex-direction:column;gap:14px}
+  .bd-row{display:grid;grid-template-columns:130px 1fr 52px;align-items:center;gap:12px;font-size:12.5px}
+  .bd-name{color:var(--ink-soft);font-weight:600}
+  .bd-track{height:9px;background:#eef3f7;border-radius:999px;overflow:hidden}
+  .bd-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#8f7cf0,#b0a3f7);transform-origin:left;animation:grow .8s cubic-bezier(.2,.7,.3,1) both}
+  .bd-fill.crm{background:linear-gradient(90deg,#2fc6f6,#79dcff);animation-delay:.1s}
+  .bd-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .bd-note{font-size:11.5px;color:var(--muted);padding:0 18px 16px;line-height:1.45}
+
+  .foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:22px;font-size:11.5px;color:var(--muted)}
+  .foot .sep{width:4px;height:4px;border-radius:50%;background:#c3ced8}
+  .legend{display:flex;align-items:center;gap:6px}
+  .legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  .empty{padding:34px 18px;text-align:center;color:var(--muted);font-size:13px}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#22303f;color:#eaf3fa;padding:11px 18px;border-radius:12px;font-size:12.5px;
+    box-shadow:0 18px 40px -18px rgba(10,20,30,.8);opacity:0;pointer-events:none;transition:.25s ease;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- маршруты закупок ---------- */
+  .route-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  @media (max-width:960px){.route-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .route-tab{
+    text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;
+    box-shadow:var(--shadow);transition:.18s ease;
+  }
+  .route-tab:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .route-tab.is-active{border-color:var(--accent);background:#fbfeff;box-shadow:0 0 0 2px rgba(47,198,246,.16),var(--shadow)}
+  .rt-name{font-weight:700;font-size:14px;letter-spacing:-.1px}
+  .rt-note{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .rt-count{font-size:11px;font-weight:700;color:var(--accent-deep);margin-top:7px}
+
+  .block-title{display:flex;align-items:center;gap:10px;margin:8px 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+  .block-title .bt-line{flex:1;height:1px;background:var(--line-strong)}
+  .chain{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity}
+  .chain::-webkit-scrollbar{height:6px}
+  .chain::-webkit-scrollbar-thumb{background:#d7e2ea;border-radius:6px}
+  .step{
+    flex:0 0 200px;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:12px 13px;cursor:pointer;position:relative;transition:.18s ease;text-align:left;
+  }
+  .step:hover{transform:translateY(-2px);border-color:#bfe6f5}
+  .step.is-active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(47,198,246,.18)}
+  .st-num{width:22px;height:22px;border-radius:7px;background:#eef6fa;color:var(--accent-deep);display:grid;place-items:center;font-size:11px;font-weight:800;margin-bottom:8px}
+  .st-role{font-size:12.5px;font-weight:700;line-height:1.3}
+  .st-note{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+  .st-sla{margin-top:8px;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff6e3;color:#a87400}
+  .st-sla.none{background:#f1f5f8;color:#8b98a6}
+  .st-auto{margin-top:7px;font-size:10.5px;color:#7a63e8;font-weight:700}
+
+  .detail{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:8px}
+  @media (max-width:1080px){.detail{grid-template-columns:1fr}}
+  .detail h3{margin:0;font-size:15px;font-weight:700}
+  .d-body{padding:14px 18px 16px}
+  .d-sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;line-height:1.5}
+  .d-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+  .d-list li{position:relative;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--ink-soft)}
+  .d-list li::before{content:"";position:absolute;left:4px;top:7px;width:6px;height:6px;border-radius:2px;background:var(--accent)}
+  .d-kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:12.5px;padding:0 18px 16px}
+  .d-kv dt{color:var(--muted);font-weight:600}
+  .d-kv dd{margin:0;color:var(--ink-soft)}
+
+  /* ---------- автоматизации ---------- */
+  .auto{padding:14px 16px;display:flex;gap:12px;border-bottom:1px solid var(--line)}
+  .auto:last-child{border-bottom:0}
+  .auto-badge{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
+  .auto-badge.notify{background:rgba(47,198,246,.14);color:#078dbb}
+  .auto-badge.task{background:rgba(255,169,0,.15);color:#a87400}
+  .auto-badge.route{background:rgba(143,124,240,.14);color:#7a63e8}
+  .auto-badge.doc{background:rgba(157,207,0,.18);color:#6f9000}
+  .auto-badge.check{background:rgba(255,87,82,.13);color:#c8392f}
+  .auto-body{min-width:0;flex:1}
+  .auto-top{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .auto-type{font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  .auto-stage{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ink-soft);background:#f1f5f8;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .auto-title{font-size:13px;font-weight:700;margin-bottom:3px}
+  .auto-text{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+  .auto-sla{font-size:11px;color:#a87400;font-weight:700;margin-top:5px}
+
+  /* ---------- сегменты, сортировка, таблицы, аналитика ---------- */
+  .segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .seg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease}
+  .seg:hover{transform:translateY(-1px)}
+  .seg.is-active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,198,246,.16)}
+  .seg-name{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+  .seg-sum{font-size:22px;font-weight:800;letter-spacing:-.4px;margin:6px 0 2px}
+  .seg-note{font-size:12px;color:var(--ink-soft)}
+  .seg-bar{height:5px;border-radius:99px;background:#eef3f7;margin-top:11px;overflow:hidden}
+  .seg-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
+  .sortbar .lbl{font-size:12px;color:var(--muted);font-weight:700}
+  .select{border:1px solid var(--line-strong);background:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--ink);max-width:260px}
+  .chk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;user-select:none}
+  .period{display:inline-flex;background:#e9eff4;border-radius:10px;padding:3px;gap:2px}
+  .period button{border:0;background:transparent;padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+  .period button.is-active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(20,36,54,.12)}
+  .table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .table td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .table tbody tr:last-child td{border-bottom:0}
+  .table tbody tr:hover td{background:#f8fbfd}
+  .money{white-space:nowrap;font-weight:700}
+  .cell-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .metric{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .metric .lab{font-size:12px;color:var(--muted);font-weight:700}
+  .metric .val{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-top:6px}
+  .metric .hint{font-size:11.5px;color:var(--ink-soft);margin-top:3px}
+  .bar-row{display:grid;grid-template-columns:160px 1fr 120px;gap:10px;align-items:center;padding:8px 0;font-size:12.5px}
+  .bar-row .track{height:7px;background:#eef3f7;border-radius:99px;overflow:hidden}
+  .bar-row .track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .bar-row .val{text-align:right;font-weight:700;white-space:nowrap}
+  @media (max-width:1080px){.segments,.metrics{grid-template-columns:1fr}.bar-row{grid-template-columns:110px 1fr 96px}}
+
+  @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Главное меню">
+    <div class="brand" title="АПЛАТ · Битрикс24">А</div>
+    <button class="rail-btn" data-nav="overview" aria-label="Дашборд">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>
+      <span>Сводка</span>
+    </button>
+    <button class="rail-btn" data-nav="tasks" aria-label="Задачи">
+      <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.5l1.4 1.6L8 4.4M4 11.5l1.4 1.6L8 10.4M4 17.5l1.4 1.6L8 16.4"/></svg>
+      <span>Задачи</span>
+    </button>
+    <button class="rail-btn" data-nav="purchases" aria-label="Закупки">
+      <svg viewBox="0 0 24 24"><path d="M3 5h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L20.5 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
+      <span>Закупки</span>
+    </button>
+    <button class="rail-btn" data-nav="analytics" aria-label="Аналитика">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg>
+      <span>Аналитика</span>
+    </button>
+    <div class="rail-spacer"></div>
+    <div class="rail-ava" title="Платон Демизюк">ПД</div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <div class="crumbs">Главная <span>/</span> <b>Дашборд руководителя</b></div>
+        <h1>Дашборд руководителя</h1>
+      </div>
+      <div class="top-actions">
+        <div class="portal-chip"><span class="dot-live"></span> демо-данные по ЛТ</div>
+        <button class="btn" id="btn-print" title="Сохранить как PDF из окна печати">Экспорт</button>
+        <button class="btn btn-primary" id="btn-refresh">Обновить</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="kpis" id="kpis" aria-label="Ключевые показатели"></section>
+
+      <nav class="tabs" role="tablist" aria-label="Разделы дашборда">
+        <button class="tab is-active" role="tab" data-tab="overview">Сводка</button>
+        <button class="tab" role="tab" data-tab="tasks">Задачи <span class="count" id="tab-count-tasks">12</span></button>
+        <button class="tab" role="tab" data-tab="purchases">Закупки <span class="count" id="tab-count-purchases">7</span></button>
+        <button class="tab" role="tab" data-tab="analytics">Аналитика</button>
+      </nav>
+
+      <!-- СВОДКА -->
+      <section class="view is-active" id="view-overview">
+        <div class="segments" id="segments"></div>
+
+        <div class="sortbar">
+          <span class="lbl">Сортировка</span>
+          <select class="select" id="sort-field" aria-label="Поле сортировки">
+            <option value="submitted">по дате подачи</option>
+            <option value="amount">по сумме заявки</option>
+            <option value="company">по компании</option>
+          </select>
+          <select class="select" id="sort-dir" aria-label="Направление сортировки">
+            <option value="desc">новые и крупные сверху</option>
+            <option value="asc">старые и мелкие сверху</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="only-stuck"> только зависшие в оценке</label>
+          <span class="grow"></span>
+          <span class="sub" id="seg-hint"></span>
+        </div>
+
+        <div class="overview-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>Задачи на руководителя</h2>
+              <span class="sub">где он ответственный</span>
+              <span class="grow"></span>
+              <a href="#" class="link-more" data-goto="tasks">Все задачи →</a>
+            </div>
+            <div class="card-body" id="overview-tasks"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Заявки и уведомления</h2>
+              <span class="sub" id="apps-window-sub"></span>
+              <span class="grow"></span>
+              <a href="#" class="link-more" data-goto="purchases">Все заявки →</a>
+            </div>
+            <div class="card-body" id="overview-apps"></div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="legend"><i style="background:var(--accent)"></i> задача в работе</span>
+          <span class="legend"><i style="background:#c3ced8"></i> отложена</span>
+          <span class="sep"></span>
+          <span>Сегменты — по сумме заявки: до 100 тыс. ₽, 100–500 тыс. ₽, свыше 500 тыс. ₽</span>
+          <span class="sep"></span>
+          <span>Прототип интерфейса · данные встроены в файл</span>
+        </div>
+      </section>
+
+      <!-- ЗАДАЧИ -->
+      <section class="view" id="view-tasks">
+        <div class="toolbar" id="task-role-filters"></div>
+        <div class="toolbar" id="task-kind-filters"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Задачи на руководителя</h2>
+            <span class="sub" id="tasks-count-sub"></span>
+            <span class="grow"></span>
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+              <input id="task-search" type="search" placeholder="Поиск по названию задачи" aria-label="Поиск по задачам">
+            </div>
+          </div>
+          <div class="card-body" id="tasks-list"></div>
+        </div>
+        <div class="foot">
+          <span>Роль: ответственный, соисполнитель, наблюдатель</span>
+          <span class="sep"></span>
+          <span>Тип: закупки, инвестпроекты, ТЗ</span>
+        </div>
+      </section>
+
+      <!-- ЗАКУПКИ -->
+      <section class="view" id="view-purchases">
+        <div class="sortbar" id="purch-selects"></div>
+        <div class="toolbar" id="purch-filters"></div>
+        <div class="metrics" id="purch-metrics"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Заявки, ожидающие решения</h2>
+            <span class="sub" id="purch-count-sub"></span>
+          </div>
+          <div class="card-body flush">
+            <table class="table" id="purch-table"></table>
+          </div>
+        </div>
+        <div class="foot">
+          <span>Суммы с НДС — из поля «Сумма закупки»</span>
+          <span class="sep"></span>
+          <span>«Зависла в оценке» — срок решения прошёл, стадия не изменилась</span>
+        </div>
+      </section>
+
+      <!-- АНАЛИТИКА -->
+      <section class="view" id="view-analytics">
+        <div class="sortbar">
+          <span class="lbl">Период</span>
+          <div class="period" id="period-switch">
+            <button data-period="month">Месяц</button>
+            <button data-period="quarter">Квартал</button>
+            <button data-period="year">Год</button>
+          </div>
+          <span class="grow"></span>
+          <span class="sub" id="period-sub"></span>
+        </div>
+        <div class="metrics" id="analytics-metrics"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Суммы по компаниям</h2>
+            <span class="sub">заявки в ожидании решения</span>
+          </div>
+          <div class="card-body" id="company-bars"></div>
+        </div>
+        <div class="foot">
+          <span>Отклонено и на доработку — по дате решения; выполнено — по дате закрытия</span>
+          <span class="sep"></span>
+          <span>На подписании и ожидают оплаты — текущее состояние заявок периода</span>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- демонстрационные данные по ЛТ v1.0, компании поставщиков вымышлены ---------- */
+const AS_OF = new Date("2026-12-09T18:21:00+03:00");
+
+const TASKS = [
+  {
+    id: 101,
+    title: "Уточните список согласующих по ТЗ — серверное оборудование, ООО «ТеплоПромСервис»",
+    role: "resp", kind: "tz",
+    status: 2,
+    deadline: "2026-12-10T18:00:00+03:00",
+    created: "2026-12-09T09:20:00+03:00",
+    desc: "Уточните список согласующих (до 5 человек), добавьте описание ТЗ и сам проект ТЗ в соответствующие поля карточки. После добавления – установите флажок в поле «Отправить на согласование» и сохраните карточку."
+  },
+  {
+    id: 102,
+    title: "Согласуйте проект ТЗ — кабельная продукция, АО «Приволжская Кабель»",
+    role: "resp", kind: "tz",
+    status: 3,
+    deadline: "2026-12-10T18:00:00+03:00",
+    created: "2026-12-08T11:05:00+03:00",
+    desc: "Согласуйте проект ТЗ — кабельная продукция, АО «Приволжская Кабель». Инициатор заявки: Смирнов А., дата формирования: 08.12.2026."
+  },
+  {
+    id: 103,
+    title: "Согласуйте заявку на закупку — металлопрокат, ООО «МеталлПрофиль-НН»",
+    role: "resp", kind: "purchase",
+    status: 4,
+    deadline: "2026-12-11T18:00:00+03:00",
+    created: "2026-12-08T15:40:00+03:00",
+    desc: "Вам поступила на согласование заявка на закупку — металлопрокат, ООО «МеталлПрофиль-НН». Также, вы можете перейти непосредственно к процедуре согласования."
+  },
+  {
+    id: 104,
+    title: "Техническое задание отклонено — насосное оборудование, ООО «ГидроТехСервис»",
+    role: "resp", kind: "tz",
+    status: 2,
+    deadline: "2026-12-09T12:00:00+03:00",
+    created: "2026-12-08T17:10:00+03:00",
+    desc: "Техническое задание было отклонено Волков Д. с указанием причины: не указаны требования к энергоэффективности. Примите меры по устранению замечаний и отправьте на согласование повторно, проверив все необходимые поля."
+  },
+  {
+    id: 105,
+    title: "Заполните заявку на закупку — монтаж системы отопления, ООО «ЭнергоМонтажПро»",
+    role: "resp", kind: "purchase",
+    status: 2,
+    deadline: "2026-12-10T18:00:00+03:00",
+    created: "2026-12-09T10:05:00+03:00",
+    desc: "Заполните в заявке данные о компании, виде закупки, наименовании и цели закупки, укажите подразделение, ожидаемый срок, сумму с НДС и без НДС. По готовности – отметьте галочкой «Отправить на согласование»."
+  },
+  {
+    id: 106,
+    title: "Согласуйте заявку на закупку — запорная арматура, ООО «СпецТехСнаб»",
+    role: "resp", kind: "purchase",
+    status: 2,
+    deadline: "2026-12-12T18:00:00+03:00",
+    created: "2026-12-09T11:30:00+03:00",
+    desc: "Вам поступила на согласование заявка на закупку — запорная арматура, ООО «СпецТехСнаб». Также, вы можете перейти непосредственно к процедуре согласования."
+  },
+  {
+    id: 107,
+    title: "Заявка на закупку более суток в «Черновике» — услуги спецтехники, АО «СтройРесурс Поволжье»",
+    role: "resp", kind: "purchase",
+    status: 6,
+    deadline: null,
+    created: "2026-12-09T12:10:00+03:00",
+    desc: "Заявка на закупку — услуги спецтехники, АО «СтройРесурс Поволжье» более суток находится на этапе «Черновик». Дополните карточку необходимой информацией и отправьте её на согласование."
+  },
+  {
+    id: 108,
+    title: "Согласуйте ТЗ — трансформаторная подстанция, ООО «ВолгаЭнергоКомплект»",
+    role: "resp", kind: "tz",
+    status: 6,
+    deadline: "2026-12-15T18:00:00+03:00",
+    created: "2026-12-09T12:35:00+03:00",
+    desc: "Вам поступило на согласование техническое задание — трансформаторная подстанция, ООО «ВолгаЭнергоКомплект». Также, вы можете перейти непосредственно к процедуре согласования."
+  },
+  {
+    id: 109,
+    title: "Согласуйте бюджет инвестиционного проекта — реконструкция котельной №3",
+    role: "co", kind: "invest",
+    status: 2,
+    deadline: "2026-12-12T18:00:00+03:00",
+    created: "2026-12-08T09:40:00+03:00",
+    desc: "Вы соисполнитель: проверьте смету и подтвердите бюджет проекта в части закупаемого оборудования."
+  },
+  {
+    id: 110,
+    title: "Проверьте смету по проекту «Модернизация ЦТП-7»",
+    role: "co", kind: "invest",
+    status: 3,
+    deadline: "2026-12-14T18:00:00+03:00",
+    created: "2026-12-07T14:15:00+03:00",
+    desc: "Вы соисполнитель: сверьте статьи затрат с бизнес-планом и верните замечания инициатору."
+  },
+  {
+    id: 111,
+    title: "Контроль согласования: закупка на ремонт кровли склада",
+    role: "obs", kind: "purchase",
+    status: 3,
+    deadline: "2026-12-16T18:00:00+03:00",
+    created: "2026-12-05T10:00:00+03:00",
+    desc: "Вы наблюдатель: заявка на закупку идёт по маршруту, от вас действий не требуется."
+  },
+  {
+    id: 112,
+    title: "Наблюдение: служебная записка на услуги охраны",
+    role: "obs", kind: "other",
+    status: 2,
+    deadline: null,
+    created: "2026-12-04T16:20:00+03:00",
+    desc: "Вы наблюдатель: служебная записка согласуется курирующими руководителями."
+  }
+];
+
+const NOTES = [
+  { id: 9001, module: "bizproc", date: "2026-12-09T19:05:00+03:00", author: "", text: "Заявка на закупку — услуги спецтехники, АО «СтройРесурс Поволжье» переведена на стадию «Черновик». Ответственный: Смирнов А." },
+  { id: 9002, module: "bizproc", date: "2026-12-09T18:40:00+03:00", author: "", text: "До сих пор не согласовано техническое задание — насосное оборудование, ООО «ГидроТехСервис». Текущий ответственный: Волков Д." },
+  { id: 9003, module: "bizproc", date: "2026-12-09T17:55:00+03:00", author: "", text: "Вам поступило на согласование техническое задание — трансформаторная подстанция, ООО «ВолгаЭнергоКомплект». Также, вы можете перейти непосредственно к процедуре согласования." },
+  { id: 9004, module: "crm", date: "2026-12-09T16:20:00+03:00", author: "", text: "Вы назначены ответственным за дело «Прикрепите акцепт» в элементе смарт-процесса «Лот-1 к заявке» — запорная арматура, ООО «СпецТехСнаб»." },
+  { id: 9005, module: "bizproc", date: "2026-12-09T15:10:00+03:00", author: "", text: "Техническое задание было отклонено Волков Д. с указанием причины: не указаны требования к энергоэффективности. Примите меры по устранению замечаний и отправьте на согласование повторно, проверив все необходимые поля." },
+  { id: 9006, module: "bizproc", date: "2026-12-09T14:05:00+03:00", author: "", text: "Ваше ТЗ — кабельная продукция, АО «Приволжская Кабель» переведено на стадию «Согласование главным инженером». Главный инженер подразделения определён. Ответственный назначен." },
+  { id: 9007, module: "bizproc", date: "2026-12-09T12:35:00+03:00", author: "", text: "Вам поступило на согласование техническое задание — серверное оборудование, ООО «ТеплоПромСервис». Также, вы можете перейти непосредственно к процедуре согласования." },
+  { id: 9008, module: "crm", date: "2026-12-09T11:30:00+03:00", author: "", text: "Для единственного поставщика получены сведения по статусу верификации: Верифицирован, 22.11.2026." },
+  { id: 9009, module: "bizproc", date: "2026-12-09T10:05:00+03:00", author: "", text: "Вам поступила на согласование заявка на закупку — металлопрокат, ООО «МеталлПрофиль-НН». Также, вы можете перейти непосредственно к процедуре согласования." },
+  { id: 9010, module: "bizproc", date: "2026-12-08T18:10:00+03:00", author: "", text: "Ваше техническое задание — кабельная продукция, АО «Приволжская Кабель» согласовано Кузнецова Е." },
+  { id: 9011, module: "crm", date: "2026-12-08T16:45:00+03:00", author: "", text: "Заявка на закупку — запорная арматура, ООО «СпецТехСнаб» переведена на стадию «Общее согласование». Цикл согласований запущен. Ответственный назначен." },
+  { id: 9012, module: "crm", date: "2026-12-08T15:40:00+03:00", author: "", text: "Вам поступила на согласование заявка на закупку — монтаж системы отопления, ООО «ЭнергоМонтажПро»." }
+];
+
+/* заявки на закупку: заказчик — компания из поля «Компания», поставщик вымышлен */
+const APPS = [
+  { id: "З-1041", subject: "Серверное оборудование", company: "ЕИРЦ Чувашии", supplier: "ООО «ТеплоПромСервис»", amount: 84000, stage: "Отдел закупок", submittedAt: "2026-12-02T10:15:00+03:00", responsible: "Смирнов А.", dept: "ИТ-отдел", state: "awaiting", dueAt: "2026-12-04T18:00:00+03:00", decidedAt: null },
+  { id: "З-1042", subject: "Кабельная продукция", company: "ТЭП", supplier: "АО «Приволжская Кабель»", amount: 312000, stage: "Согласование первым замом ИД", submittedAt: "2026-12-05T09:40:00+03:00", responsible: "Кузнецова Е.", dept: "Отдел закупок", state: "awaiting", dueAt: "2026-12-09T18:00:00+03:00", decidedAt: null },
+  { id: "З-1043", subject: "Металлопрокат", company: "ЭНК-Сбыт", supplier: "ООО «МеталлПрофиль-НН»", amount: 1250000, stage: "Согласование главным инженером", submittedAt: "2026-12-03T11:20:00+03:00", responsible: "Волков Д.", dept: "ПТО", state: "awaiting", dueAt: "2026-12-05T18:00:00+03:00", decidedAt: null },
+  { id: "З-1044", subject: "Насосное оборудование", company: "ПроСервис", supplier: "ООО «ГидроТехСервис»", amount: 468000, stage: "Общее согласование", submittedAt: "2026-12-06T14:05:00+03:00", responsible: "Орлова Н.", dept: "Снабжение", state: "awaiting", dueAt: "2026-12-10T18:00:00+03:00", decidedAt: null },
+  { id: "З-1045", subject: "Монтаж системы отопления", company: "ПроМенеджмент", supplier: "ООО «ЭнергоМонтажПро»", amount: 96500, stage: "Черновик", submittedAt: "2026-12-09T10:05:00+03:00", responsible: "Смирнов А.", dept: "Снабжение", state: "awaiting", dueAt: "2026-12-10T18:00:00+03:00", decidedAt: null },
+  { id: "З-1046", subject: "Запорная арматура", company: "ТЭП", supplier: "ООО «СпецТехСнаб»", amount: 2100000, stage: "Отдел закупок", submittedAt: "2026-12-04T16:30:00+03:00", responsible: "Кузнецова Е.", dept: "Отдел закупок", state: "awaiting", dueAt: "2026-12-08T18:00:00+03:00", decidedAt: null },
+  { id: "З-1047", subject: "Услуги спецтехники", company: "СИРИУС", supplier: "АО «СтройРесурс Поволжье»", amount: 74300, stage: "Черновик", submittedAt: "2026-11-20T09:10:00+03:00", responsible: "Смирнов А.", dept: "Снабжение", state: "rework", dueAt: null, decidedAt: "2026-11-21T12:00:00+03:00" },
+  { id: "З-1048", subject: "Трансформаторная подстанция", company: "ЭНК-Сбыт", supplier: "ООО «ВолгаЭнергоКомплект»", amount: 7800000, stage: "Лист согласования заявки", submittedAt: "2026-12-01T10:00:00+03:00", responsible: "Волков Д.", dept: "ПТО", state: "signing", dueAt: null, decidedAt: "2026-12-08T15:30:00+03:00" },
+  { id: "З-1049", subject: "Средства индивидуальной защиты", company: "ЕИРЦ Чувашии", supplier: "ООО «СпецТехСнаб»", amount: 148000, stage: "Юридический блок", submittedAt: "2026-11-24T11:45:00+03:00", responsible: "Орлова Н.", dept: "Бухгалтерия", state: "payment", dueAt: null, decidedAt: "2026-12-02T17:10:00+03:00" },
+  { id: "З-1050", subject: "Ремонт кровли склада", company: "ПроСервис", supplier: "АО «СтройРесурс Поволжье»", amount: 12600000, stage: "Лист согласования заявки", submittedAt: "2026-11-28T09:30:00+03:00", responsible: "Волков Д.", dept: "ПТО", state: "signing", dueAt: null, decidedAt: "2026-12-06T12:20:00+03:00" },
+  { id: "З-1051", subject: "Лицензии на ПО", company: "ПроМенеджмент", supplier: "ООО «ТеплоПромСервис»", amount: 320000, stage: "Юридический блок", submittedAt: "2026-11-18T13:05:00+03:00", responsible: "Кузнецова Е.", dept: "ИТ-отдел", state: "payment", dueAt: null, decidedAt: "2026-11-20T16:40:00+03:00" },
+  { id: "З-1052", subject: "Поставка кабельных лотков", company: "ТЭП", supplier: "АО «Приволжская Кабель»", amount: 58900, stage: "ТЗ согласовано", submittedAt: "2026-11-12T10:20:00+03:00", responsible: "Смирнов А.", dept: "Отдел закупок", state: "done", dueAt: null, decidedAt: "2026-11-28T14:00:00+03:00" },
+  { id: "З-1053", subject: "Модернизация щитового оборудования", company: "ЭНК-Сбыт", supplier: "ООО «ВолгаЭнергоКомплект»", amount: 3400000, stage: "ТЗ согласовано", submittedAt: "2026-11-20T15:10:00+03:00", responsible: "Волков Д.", dept: "ПТО", state: "done", dueAt: null, decidedAt: "2026-12-05T11:30:00+03:00" },
+  { id: "З-1054", subject: "Канцелярские товары", company: "ЕИРЦ Чувашии", supplier: "ООО «СпецТехСнаб»", amount: 42000, stage: "ТЗ отклонено", submittedAt: "2026-11-25T09:50:00+03:00", responsible: "Орлова Н.", dept: "Бухгалтерия", state: "rejected", dueAt: null, decidedAt: "2026-11-27T10:15:00+03:00" },
+  { id: "З-1055", subject: "Ремонт кровли котельной", company: "ТЭП", supplier: "АО «СтройРесурс Поволжье»", amount: 890000, stage: "ТЗ отклонено", submittedAt: "2026-11-19T12:35:00+03:00", responsible: "Смирнов А.", dept: "ПТО", state: "rejected", dueAt: null, decidedAt: "2026-11-22T09:40:00+03:00" },
+  { id: "З-1056", subject: "Поставка труб", company: "ПроМенеджмент", supplier: "ООО «МеталлПрофиль-НН»", amount: 246000, stage: "Согласование главным инженером", submittedAt: "2026-12-07T10:40:00+03:00", responsible: "Кузнецова Е.", dept: "Снабжение", state: "awaiting", dueAt: "2026-12-10T18:00:00+03:00", decidedAt: null },
+  { id: "З-1057", subject: "Услуги охраны", company: "СИРИУС", supplier: "ООО «ЭнергоМонтажПро»", amount: 540000, stage: "Отдел закупок", submittedAt: "2026-11-26T14:00:00+03:00", responsible: "Орлова Н.", dept: "Бухгалтерия", state: "rework", dueAt: null, decidedAt: "2026-12-01T11:05:00+03:00" },
+  { id: "З-1058", subject: "Аренда спецтехники", company: "ЕИРЦ Чувашии", supplier: "АО «СтройРесурс Поволжье»", amount: 68000, stage: "ТЗ согласовано", submittedAt: "2026-11-21T09:00:00+03:00", responsible: "Смирнов А.", dept: "Снабжение", state: "done", dueAt: null, decidedAt: "2026-11-30T16:25:00+03:00" }
+];
+
+const META = {
+  tasksTotal: TASKS.length,
+  tasksResp: TASKS.filter(t => t.role === "resp").length,
+  notesTotal: NOTES.length,
+  bizproc: NOTES.filter(n => n.module === "bizproc").length,
+  crm: NOTES.filter(n => n.module === "crm").length,
+  unread: 2,
+  inboxTotal: 42,
+  windowShort: "08.12 – 09.12.2026"
+};
+
+const STATUS = { 1:"Новая", 2:"Ждёт выполнения", 3:"Выполняется", 4:"Ждёт контроля", 5:"Завершена", 6:"Отложена", 7:"Отклонена" };
+
+/* ---------- утилиты ---------- */
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function linkify(raw){
+  let s = esc(raw);
+  s = s.replace(/\[url=([^\]]+)\]([\s\S]*?)\[\/url\]/gi, function(_, href, label){
+    if (!/^https?:\/\//i.test(href)) return label;
+    return '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + label + '</a>';
+  });
+  return s.replace(/\n/g, "<br>");
+}
+const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+function d(iso){ return new Date(iso); }
+function fmtDate(iso){
+  const x = d(iso);
+  return x.getDate() + " " + MONTHS[x.getMonth()] + " " + x.getFullYear();
+}
+function fmtShort(iso){
+  const x = d(iso);
+  return String(x.getDate()).padStart(2,"0") + "." + String(x.getMonth()+1).padStart(2,"0") + "." + x.getFullYear();
+}
+function fmtTime(iso){
+  const x = d(iso);
+  return String(x.getHours()).padStart(2,"0") + ":" + String(x.getMinutes()).padStart(2,"0");
+}
+function dayKey(iso){
+  const x = d(iso);
+  return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0");
+}
+function daysLeft(iso){
+  return Math.round((d(iso).getTime() - AS_OF.getTime()) / 86400000);
+}
+function plural(n, one, few, many){
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b > 1 && b < 5) return few;
+  if (b === 1) return one;
+  return many;
+}
+
+/* ---------- деньги и агрегаты ---------- */
+function money(n){ return n.toLocaleString("ru-RU") + " ₽"; }
+function moneyShort(n){
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".", ",") + " млн ₽";
+  if (n >= 1e3) return Math.round(n / 1e3) + " тыс. ₽";
+  return n + " ₽";
+}
+function sumBy(list){ return list.reduce(function(s, x){ return s + x.amount; }, 0); }
+
+/* ---------- рендер: KPI ---------- */
+function renderKpis(){
+  const awaiting = APPS.filter(a => a.state === "awaiting");
+  const stuck = awaiting.filter(a => a.dueAt && new Date(a.dueAt) < AS_OF).length;
+  const signing = APPS.filter(a => a.state === "signing");
+  const payment = APPS.filter(a => a.state === "payment");
+  const overdueTasks = TASKS.filter(t => t.deadline && new Date(t.deadline) < AS_OF && t.status !== 5).length;
+  const cards = [
+    {
+      label: "Заявки на решении",
+      value: awaiting.length,
+      note: moneyShort(sumBy(awaiting)) + " · " + stuck + " " + plural(stuck,"зависла","зависли","зависли") + " в оценке",
+      tone: stuck ? "warn" : "ok"
+    },
+    {
+      label: "Задачи на мне",
+      value: META.tasksResp,
+      note: "из " + META.tasksTotal + " · " + overdueTasks + " " + plural(overdueTasks,"просрочена","просрочены","просрочено"),
+      tone: overdueTasks ? "warn" : "ok"
+    },
+    {
+      label: "На подписании",
+      value: moneyShort(sumBy(signing)),
+      note: signing.length + " " + plural(signing.length,"договор","договора","договоров"),
+      tone: ""
+    },
+    {
+      label: "Ожидают оплаты",
+      value: moneyShort(sumBy(payment)),
+      note: payment.length + " " + plural(payment.length,"заявка","заявки","заявок"),
+      tone: ""
+    }
+  ];
+  document.getElementById("kpis").innerHTML = cards.map(c => (
+    '<div class="kpi">' +
+      '<div class="kpi-label">' + esc(c.label) + '</div>' +
+      '<div class="kpi-value">' + esc(c.value) + (c.small ? '<small>' + esc(c.small) + '</small>' : '') + '</div>' +
+      '<div class="kpi-note ' + c.tone + '"><span class="mark"></span><span>' + esc(c.note) + '</span></div>' +
+    '</div>'
+  )).join("");
+}
+
+/* ---------- рендер: задача ---------- */
+function taskPill(t){
+  const cls = t.status === 6 ? "p6" : "p2";
+  return '<span class="pill ' + cls + '">' + esc(STATUS[t.status] || "В работе") + '</span>';
+}
+function deadlinePill(t){
+  if (!t.deadline) return '<span class="pill">Без срока</span>';
+  const n = daysLeft(t.deadline);
+  const overdueCls = n < 0 ? ' style="background:rgba(255,87,82,.13);color:#c8392f"' : '';
+  const cls = n < 0 ? "" : (n > 60 ? " far" : "");
+  const text = n < 0
+    ? "просрочена на " + Math.abs(n) + " " + plural(Math.abs(n),"день","дня","дней")
+    : "до " + fmtShort(t.deadline);
+  return '<span class="pill date' + cls + '"' + overdueCls + '>' + esc(text) + '</span>';
+}
+function taskRow(t){
+  const dot = t.status === 6 ? "s6" : "s2";
+  return (
+    '<div class="t-row">' +
+      '<span class="t-dot ' + dot + '"></span>' +
+      '<div class="t-main">' +
+        '<div class="t-title">' + esc(t.title) + '</div>' +
+        '<div class="t-meta">' +
+          '<span class="pill" style="background:#f2f5f8;color:#7d8b98">#' + t.id + '</span>' +
+          taskPill(t) +
+          '<span class="pill">' + esc(ROLE_LABEL[t.role] || "") + '</span>' +
+          '<span class="pill" style="background:#eef4fb;color:#3d6c9e">' + esc(KIND_LABEL[t.kind] || "") + '</span>' +
+          deadlinePill(t) +
+          '<span>создана ' + fmtShort(t.created) + '</span>' +
+        '</div>' +
+        (t.desc ? '<div class="n-text" style="margin-top:7px;font-size:12.5px">' + linkify(t.desc) + '</div>' : '') +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/* ---------- рендер: уведомление ---------- */
+const ICON_BP = '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6h5.6a4 4 0 0 1 0 8H9.6"/></svg>';
+const ICON_CRM = '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M7 14h4"/></svg>';
+function noteItem(n){
+  const isBp = n.module === "bizproc";
+  return (
+    '<div class="n-item">' +
+      '<div class="n-badge ' + n.module + '">' + (isBp ? ICON_BP : ICON_CRM) + '</div>' +
+      '<div class="n-body">' +
+        '<div class="n-top">' +
+          '<span class="n-kind ' + n.module + '">' + (isBp ? "Бизнес-процесс" : "CRM-событие") + '</span>' +
+          '<span class="n-time">' + fmtTime(n.date) + '</span>' +
+        '</div>' +
+        '<div class="n-text">' + linkify(n.text) + '</div>' +
+        (n.author ? '<div class="n-author">' + esc(n.author) + '</div>' : '') +
+      '</div>' +
+    '</div>'
+  );
+}
+function notesGrouped(list){
+  const groups = [];
+  let cur = null;
+  list.forEach(n => {
+    const k = dayKey(n.date);
+    if (!cur || cur.key !== k){
+      cur = { key: k, date: n.date, items: [] };
+      groups.push(cur);
+    }
+    cur.items.push(n);
+  });
+  return groups.map(g =>
+    '<div class="date-head">' + esc(fmtDate(g.date)) + '</div>' + g.items.map(noteItem).join("")
+  ).join("");
+}
+
+/* ---------- состояние ---------- */
+const state = {
+  tab:"overview",
+  role:"all", kind:"all", q:"",
+  segment:"all", sortField:"submitted", sortDir:"desc", onlyStuck:false,
+  pCompany:"all", pDept:"all", pResp:"all", pSegment:"all", pDate:"all",
+  period:"month"
+};
+
+const SEGMENTS = [
+  { key:"u100", label:"до 100 тыс. ₽" },
+  { key:"m100", label:"100–500 тыс. ₽" },
+  { key:"m500", label:"свыше 500 тыс. ₽" }
+];
+function segmentOf(a){ return a.amount <= 100000 ? "u100" : (a.amount <= 500000 ? "m100" : "m500"); }
+function segmentLabel(key){ const s = SEGMENTS.find(x => x.key === key); return s ? s.label : "все заявки"; }
+
+const STATE_LABEL = { awaiting:"в оценке", rework:"на доработке", rejected:"отклонена", signing:"на подписании", payment:"ожидает оплаты", done:"выполнена" };
+function statePill(s){
+  const bad = s === "rejected";
+  const style = bad ? ' style="background:rgba(255,87,82,.12);color:#c8392f"' : "";
+  return '<span class="pill' + (bad ? "" : " p2") + '"' + style + '>' + (STATE_LABEL[s] || s) + '</span>';
+}
+
+function sortApps(list){
+  const f = state.sortField, dir = state.sortDir === "asc" ? 1 : -1;
+  return list.slice().sort(function(a, b){
+    if (f === "amount") return (a.amount - b.amount) * dir;
+    if (f === "company") return a.company.localeCompare(b.company, "ru") * dir;
+    return (new Date(a.submittedAt) - new Date(b.submittedAt)) * dir;
+  });
+}
+function isStuck(a){ return a.state === "awaiting" && a.dueAt && new Date(a.dueAt) < AS_OF; }
+function appsBySegment(key){ return key === "all" ? APPS.slice() : APPS.filter(a => segmentOf(a) === key); }
+
+function lastEventFor(a){
+  const needle = a.supplier.replace(/[«»]/g, "");
+  return NOTES.find(n => n.text.indexOf(needle) !== -1 || n.text.indexOf(a.subject) !== -1);
+}
+
+/* ---------- сводка ---------- */
+function renderSegments(){
+  document.getElementById("segments").innerHTML = SEGMENTS.map(function(s){
+    const list = APPS.filter(a => segmentOf(a) === s.key);
+    const awaiting = list.filter(a => a.state === "awaiting");
+    const stuck = list.filter(isStuck).length;
+    const share = APPS.length ? Math.round(list.length / APPS.length * 100) : 0;
+    return '<button class="seg' + (state.segment === s.key ? " is-active" : "") + '" data-seg="' + s.key + '">' +
+      '<div class="seg-name">' + esc(s.label) + '</div>' +
+      '<div class="seg-sum">' + list.length + ' ' + plural(list.length,"заявка","заявки","заявок") + '</div>' +
+      '<div class="seg-note">' + moneyShort(sumBy(list)) + ' · ' + awaiting.length + ' ждут решения' +
+        (stuck ? ' · ' + stuck + ' ' + plural(stuck,"зависла","зависли","зависли") : '') + '</div>' +
+      '<div class="seg-bar"><i style="width:' + share + '%"></i></div>' +
+    '</button>';
+  }).join("");
+  document.getElementById("seg-hint").textContent = state.segment === "all"
+    ? "Показаны все сегменты"
+    : "Сегмент: " + segmentLabel(state.segment) + " — нажмите карточку ещё раз, чтобы сбросить";
+}
+
+function appRow(a){
+  const last = lastEventFor(a);
+  const tone = a.state === "rejected" ? "var(--red)" : (a.state === "awaiting" ? "var(--orange)" : "var(--accent)");
+  return '<div class="t-row" style="cursor:default">' +
+    '<span class="t-dot" style="background:' + tone + '"></span>' +
+    '<div class="t-main">' +
+      '<div class="t-title" style="cursor:default">' + esc(a.subject) + ' — ' + esc(a.supplier) + '</div>' +
+      '<div class="t-meta">' +
+        '<span class="pill" style="background:#f2f5f8;color:#7d8b98">' + esc(a.id) + '</span>' +
+        '<span class="money">' + money(a.amount) + '</span>' +
+        '<span class="pill">' + esc(a.company) + '</span>' +
+        statePill(a.state) +
+        '<span>' + esc(a.stage) + '</span>' +
+      '</div>' +
+      (last ? '<div class="n-text" style="margin-top:6px;font-size:12px">' + esc(last.text) + '</div>' : '') +
+    '</div>' +
+  '</div>';
+}
+
+function renderOverview(){
+  renderSegments();
+
+  const tasks = TASKS.filter(t => t.role === "resp").slice().sort(function(a, b){
+    const da = a.deadline ? new Date(a.deadline).getTime() : Infinity;
+    const db = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+    return da - db;
+  }).slice(0, 4);
+  document.getElementById("overview-tasks").innerHTML = tasks.map(taskRow).join("");
+
+  let apps = appsBySegment(state.segment);
+  if (state.onlyStuck) apps = apps.filter(isStuck);
+  apps = sortApps(apps);
+  document.getElementById("overview-apps").innerHTML = apps.length
+    ? apps.slice(0, 5).map(appRow).join("")
+    : '<div class="empty">В этом сегменте заявок нет.</div>';
+  document.getElementById("apps-window-sub").textContent =
+    "показано " + Math.min(5, apps.length) + " из " + apps.length + " · " + moneyShort(sumBy(apps));
+
+  document.getElementById("sort-field").value = state.sortField;
+  document.getElementById("sort-dir").value = state.sortDir;
+  document.getElementById("only-stuck").checked = state.onlyStuck;
+}
+
+/* ---------- задачи ---------- */
+const ROLES = [
+  { key:"all", label:"Все роли" },
+  { key:"resp", label:"Я ответственный" },
+  { key:"co", label:"Соисполнитель" },
+  { key:"obs", label:"Наблюдатель" }
+];
+const KINDS = [
+  { key:"all", label:"Все типы" },
+  { key:"purchase", label:"Закупки" },
+  { key:"invest", label:"Инвестпроекты" },
+  { key:"tz", label:"ТЗ" },
+  { key:"other", label:"Прочее" }
+];
+const ROLE_LABEL = { resp:"ответственный", co:"соисполнитель", obs:"наблюдатель" };
+const KIND_LABEL = { purchase:"закупка", invest:"инвестпроект", tz:"ТЗ", other:"прочее" };
+
+function filterTasks(){
+  return TASKS.filter(function(t){
+    if (state.role !== "all" && t.role !== state.role) return false;
+    if (state.kind !== "all" && t.kind !== state.kind) return false;
+    if (state.q && t.title.toLowerCase().indexOf(state.q.toLowerCase()) === -1) return false;
+    return true;
+  });
+}
+function renderTaskFilters(){
+  const rc = { all: TASKS.length };
+  ROLES.forEach(r => { if (r.key !== "all") rc[r.key] = TASKS.filter(t => t.role === r.key).length; });
+  document.getElementById("task-role-filters").innerHTML = ROLES.map(r =>
+    '<button class="chip' + (state.role === r.key ? " is-active" : "") + '" data-role="' + r.key + '">' +
+      esc(r.label) + '<b>' + rc[r.key] + '</b></button>'
+  ).join("");
+
+  const kc = { all: TASKS.length };
+  KINDS.forEach(k => { if (k.key !== "all") kc[k.key] = TASKS.filter(t => t.kind === k.key).length; });
+  document.getElementById("task-kind-filters").innerHTML = KINDS.map(k =>
+    '<button class="chip' + (state.kind === k.key ? " is-active" : "") + '" data-kind="' + k.key + '">' +
+      esc(k.label) + '<b>' + kc[k.key] + '</b></button>'
+  ).join("");
+}
+function renderTasks(){
+  renderTaskFilters();
+  const list = filterTasks();
+  document.getElementById("tasks-count-sub").textContent = "показано " + list.length + " из " + TASKS.length;
+  document.getElementById("tasks-list").innerHTML = list.length
+    ? list.map(taskRow).join("")
+    : '<div class="empty">По выбранным условиям задач нет.</div>';
+}
+
+/* ---------- закупки ---------- */
+function unique(list, f){ return list.map(f).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(function(a, b){ return a.localeCompare(b, "ru"); }); }
+
+function purchFiltered(){
+  return APPS.filter(function(a){
+    if (state.pCompany !== "all" && a.company !== state.pCompany) return false;
+    if (state.pDept !== "all" && a.dept !== state.pDept) return false;
+    if (state.pResp !== "all" && a.responsible !== state.pResp) return false;
+    if (state.pSegment !== "all" && segmentOf(a) !== state.pSegment) return false;
+    if (state.pDate === "late" && !isStuck(a)) return false;
+    if (state.pDate === "week" && (AS_OF - new Date(a.submittedAt)) > 7 * 86400000) return false;
+    return a.state === "awaiting";
+  });
+}
+
+function selectHtml(id, label, options, value){
+  return '<span class="lbl">' + esc(label) + '</span>' +
+    '<select class="select" id="' + id + '">' +
+      '<option value="all"' + (value === "all" ? " selected" : "") + '>все</option>' +
+      options.map(function(o){
+        return '<option value="' + esc(o) + '"' + (value === o ? " selected" : "") + '>' + esc(o) + '</option>';
+      }).join("") +
+    '</select>';
+}
+
+function renderPurchases(){
+  document.getElementById("purch-selects").innerHTML =
+    selectHtml("p-company", "Компания", unique(APPS, a => a.company), state.pCompany) +
+    selectHtml("p-dept", "Отдел", unique(APPS, a => a.dept), state.pDept) +
+    selectHtml("p-resp", "Ответственный", unique(APPS, a => a.responsible), state.pResp);
+
+  const chips = [
+    { key:"all", label:"Все суммы", act: () => state.pSegment = "all" }
+  ];
+  document.getElementById("purch-filters").innerHTML =
+    '<button class="chip' + (state.pSegment === "all" ? " is-active" : "") + '" data-pseg="all">Все суммы</button>' +
+    SEGMENTS.map(s => '<button class="chip' + (state.pSegment === s.key ? " is-active" : "") + '" data-pseg="' + s.key + '">' + esc(s.label) + '</button>').join("") +
+    '<span style="width:12px"></span>' +
+    '<button class="chip' + (state.pDate === "all" ? " is-active" : "") + '" data-pdate="all">За всё время</button>' +
+    '<button class="chip' + (state.pDate === "week" ? " is-active" : "") + '" data-pdate="week">За последние 7 дней</button>' +
+    '<button class="chip' + (state.pDate === "late" ? " is-active" : "") + '" data-pdate="late">Зависшие в оценке</button>';
+
+  const list = purchFiltered().slice().sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
+  const stuck = list.filter(isStuck);
+  const allAwaiting = APPS.filter(a => a.state === "awaiting");
+
+  document.getElementById("purch-metrics").innerHTML =
+    '<div class="metric"><div class="lab">Ожидают решения</div><div class="val">' + moneyShort(sumBy(list)) + '</div>' +
+      '<div class="hint">' + list.length + ' ' + plural(list.length,"заявка","заявки","заявок") + ' в выборке</div></div>' +
+    '<div class="metric"><div class="lab">Из них зависли в оценке</div><div class="val">' + stuck.length + '</div>' +
+      '<div class="hint">' + moneyShort(sumBy(stuck)) + ' · срок решения прошёл</div></div>' +
+    '<div class="metric"><div class="lab">Всего на решении</div><div class="val">' + allAwaiting.length + '</div>' +
+      '<div class="hint">' + moneyShort(sumBy(allAwaiting)) + ' без учёта фильтров</div></div>';
+
+  document.getElementById("purch-count-sub").textContent = list.length + " " + plural(list.length,"заявка","заявки","заявок") + " · " + moneyShort(sumBy(list));
+  document.getElementById("purch-table").innerHTML =
+    '<thead><tr><th>Заявка</th><th>Компания</th><th>Сумма</th><th>Стадия</th><th>Подана</th><th>Ответственный</th><th>Отдел</th></tr></thead><tbody>' +
+    (list.length ? list.map(function(a){
+      return '<tr>' +
+        '<td><b>' + esc(a.subject) + '</b><div class="cell-sub">' + esc(a.id) + ' · ' + esc(a.supplier) + '</div></td>' +
+        '<td>' + esc(a.company) + '</td>' +
+        '<td class="money">' + money(a.amount) + '</td>' +
+        '<td>' + esc(a.stage) + (isStuck(a) ? '<div class="cell-sub" style="color:#c8392f">зависла</div>' : '') + '</td>' +
+        '<td>' + fmtShort(a.submittedAt) + '</td>' +
+        '<td>' + esc(a.responsible) + '</td>' +
+        '<td>' + esc(a.dept) + '</td>' +
+      '</tr>';
+    }).join("") : '<tr><td colspan="7" class="empty">Под фильтры заявки не попали.</td></tr>') +
+    '</tbody>';
+}
+
+/* ---------- аналитика ---------- */
+function periodBounds(){
+  const y = AS_OF.getFullYear(), m = AS_OF.getMonth();
+  const start = state.period === "month" ? new Date(y, m, 1)
+    : state.period === "quarter" ? new Date(y, m - 2, 1)
+    : new Date(y, 0, 1);
+  return { from: start, to: AS_OF };
+}
+function inPeriod(iso, b){
+  if (!iso) return false;
+  const t = new Date(iso);
+  return t >= b.from && t <= b.to;
+}
+
+function renderAnalytics(){
+  const b = periodBounds();
+  const rejected = APPS.filter(a => a.state === "rejected" && inPeriod(a.decidedAt, b));
+  const rework = APPS.filter(a => a.state === "rework" && inPeriod(a.decidedAt, b));
+  const done = APPS.filter(a => a.state === "done" && inPeriod(a.decidedAt, b));
+  const signing = APPS.filter(a => a.state === "signing" && inPeriod(a.submittedAt, b));
+  const payment = APPS.filter(a => a.state === "payment" && inPeriod(a.submittedAt, b));
+
+  document.querySelectorAll("#period-switch button").forEach(function(btn){
+    btn.classList.toggle("is-active", btn.dataset.period === state.period);
+  });
+  const two = n => String(n).padStart(2, "0");
+  const dfmt = x => two(x.getDate()) + "." + two(x.getMonth() + 1) + "." + x.getFullYear();
+  document.getElementById("period-sub").textContent =
+    dfmt(b.from) + " – " + dfmt(b.to) + " · " +
+    (state.period === "month" ? "месяц" : state.period === "quarter" ? "квартал" : "год");
+
+  document.getElementById("analytics-metrics").innerHTML = [
+    { lab:"Отклонено", val: rejected.length + " " + plural(rejected.length,"заявка","заявки","заявок"), hint: moneyShort(sumBy(rejected)) },
+    { lab:"Отправлено на доработку", val: rework.length + " " + plural(rework.length,"заявка","заявки","заявок"), hint: moneyShort(sumBy(rework)) },
+    { lab:"Сумма на подписании договора", val: moneyShort(sumBy(signing)), hint: signing.length + " " + plural(signing.length,"договор","договора","договоров") },
+    { lab:"Сумма, ожидающая оплаты", val: moneyShort(sumBy(payment)), hint: payment.length + " " + plural(payment.length,"заявка","заявки","заявок") },
+    { lab:"Сумма выполненных заявок", val: moneyShort(sumBy(done)), hint: done.length + " " + plural(done.length,"заявка","заявки","заявок") },
+    { lab:"Отклонено и на доработке", val: rejected.length + rework.length, hint: "всего решений по заявкам за период" }
+  ].map(function(m){
+    return '<div class="metric"><div class="lab">' + esc(m.lab) + '</div><div class="val">' + esc(m.val) + '</div><div class="hint">' + esc(m.hint) + '</div></div>';
+  }).join("");
+
+  const byCompany = {};
+  APPS.filter(a => a.state === "awaiting").forEach(function(a){ byCompany[a.company] = (byCompany[a.company] || 0) + a.amount; });
+  const keys = Object.keys(byCompany).sort(function(x, y){ return byCompany[y] - byCompany[x]; });
+  const max = keys.length ? byCompany[keys[0]] : 1;
+  document.getElementById("company-bars").innerHTML = keys.length ? keys.map(function(k){
+    return '<div class="bar-row"><span>' + esc(k) + '</span>' +
+      '<span class="track"><i style="width:' + Math.round(byCompany[k] / max * 100) + '%"></i></span>' +
+      '<span class="val">' + moneyShort(byCompany[k]) + '</span></div>';
+  }).join("") : '<div class="empty">Нет заявок в ожидании решения.</div>';
+}
+
+/* ---------- регламент закупок: стадии, маршруты, автоматизации ---------- */
+const SLA1 = "1 раб. день";
+const SLA2 = "2 раб. дня";
+
+const STAGES = {
+  "sz-init": {
+    title: "Инициатор закупки", sp: "Служебная записка", sla: null,
+    desc: "Формирует служебную записку: цель и обоснование приобретения, контрагент, сумма, условия оплаты, статус верификации.",
+    acts: ["Прикладывает счёт, альтернативные КП, подписанный договор (при наличии)", "Передаёт СЗ по маршруту согласования"]
+  },
+  "sz-cur1": {
+    title: "Курирующий руководитель 1", sp: "Служебная записка", sla: null,
+    desc: "Согласование на уровне подразделения: начальник ЭУ, главный инженер, начальник отдела закупок, начальник управления ИБ и др.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "sz-cur2": {
+    title: "Курирующий руководитель 2", sp: "Служебная записка", sla: null,
+    desc: "Второй шаг согласования служебной записки курирующим руководителем.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "sz-cur3": {
+    title: "Курирующий руководитель 3", sp: "Служебная записка", sla: null,
+    desc: "Третий шаг согласования служебной записки курирующим руководителем.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "sz-head": {
+    title: "Руководитель предприятия", sp: "Служебная записка", sla: null,
+    desc: "Финальное согласование: ТЭП, УЭ, Первый зам ИД ЧЭСК, ИД ЕИРЦ, ГД СИРИУС, С-Генерация, ЭНК-Сбыт, ТЭП-Генерация, Энергопром, УК ЧЭК, ПроСервис, ПроМенеджмент.",
+    acts: ["Согласовывает", "Возвращает на доработку — в том числе с требованием верификации или согласования ТЗ", "Не согласовывает"]
+  },
+  "sz-final": {
+    title: "Лист согласования", sp: "Финал", sla: null,
+    desc: "Формируется лист согласования СЗ. После устранения замечаний инициатор направляет СЗ заново по маршруту.",
+    acts: ["Фиксация согласовавших", "Возврат на доработку — к инициатору"]
+  },
+
+  "tz-new": {
+    title: "Новое ТЗ", sp: "Техническое задание", sla: SLA1,
+    desc: "ТЗ создаётся из карточки заявки: проект ТЗ, краткое описание, список согласующих. Запуск процедуры — флажок «Отправить на согласование».",
+    acts: ["Очистка полей «Согласующие», «Участники согласования (тех.)», «Лист согласования ТЗ», «Статус согласования ГИ (тех.)»", "Заполнение «Закупающее подразделение», «Компания» и «Тип маршрута (тех.)» из связанной заявки", "Есть согласующие → «Общее согласование», нет → «Согласование главным инженером»"]
+  },
+  "tz-general": {
+    title: "Общее согласование", sp: "Техническое задание", sla: SLA1,
+    desc: "Циклическое согласование проекта ТЗ по списку согласующих, не более первых 5 человек. Для возврата достаточно одного отклонения.",
+    acts: ["Каждый согласующий по очереди становится ответственным", "Фиксация ФИО, должности и даты в СП «Участники согласования»", "Отклонение — дело инициатору с причиной и стадия «Новое ТЗ»", "Все согласовали — «Согласование главным инженером»"]
+  },
+  "tz-chief": {
+    title: "Согласование главным инженером", sp: "Техническое задание", sla: SLA1,
+    desc: "Определяется главный инженер закупающего подразделения. Запрашивается потребность в предварительном согласовании курирующим подразделением.",
+    acts: ["Выбор курирующего подразделения (да/нет)", "Согласовывает → «Согласование отделом закупок»", "На доработку → «Новое ТЗ», отклонение → «ТЗ отклонено»"]
+  },
+  "tz-curator": {
+    title: "Согласование курирующим подразделением", sp: "Техническое задание", sla: SLA1,
+    desc: "Используется, если главный инженер определил потребность в дополнительном согласовании; после — возврат на согласование главным инженером.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "tz-purch": {
+    title: "Согласование отделом закупок", sp: "Техническое задание", sla: SLA1,
+    desc: "Отдел закупок согласует ТЗ перед передачей на подпись. Дальнейший маршрут зависит от подразделения закупки.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает", "ЕИРЦ → «Согласование руководителем», не ЕИРЦ → «Согласование первым замом ИД»"]
+  },
+  "tz-first": {
+    title: "Согласование первым замом ИД", sp: "Техническое задание", sla: SLA1,
+    desc: "Итоговое согласование ТЗ для подразделений, отличных от ЕИРЦ Чувашии.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "tz-ok": {
+    title: "ТЗ согласовано", sp: "Техническое задание", sla: null,
+    desc: "Финальная успешная стадия: формируется лист согласования со всеми участниками и передаётся в связанную заявку.",
+    acts: ["Документ по шаблону «Лист согласования ТЗ»", "Удаление временных участников согласования", "Ответственный меняется на инициатора"]
+  },
+  "tz-fail": {
+    title: "ТЗ отклонено", sp: "Техническое задание", sla: null,
+    desc: "Фиксируется причина отклонения и сотрудник, принявший решение. Контролируется корректность причины при ручном переводе.",
+    acts: ["Проверка предыдущей стадии и причины отмены", "Дело инициатору при некорректном отклонении с «Общего согласования»", "Смена ответственного на инициатора"]
+  },
+
+  "app-init": {
+    title: "Новая заявка", sp: "Заявка на закупку", sla: SLA1,
+    desc: "Инициатор создаёт карточку и фиксирует данные. Обязательны компания, маршрут, наименование, цель, подразделения, сроки, суммы, способ закупки и обоснование.",
+    acts: ["Запись инициатора и дело на ответственного", "Автопереименование карточки по шаблону", "Согласующих можно добавить только для закупок до 100 т.р."]
+  },
+  "app-draft": {
+    title: "Черновик", sp: "Заявка на закупку", sla: SLA1,
+    desc: "Работа с заполненной заявкой перед отправкой. Сюда же возвращаются заявки на доработку — вернуть их нужно на предыдущую стадию.",
+    acts: ["Смена ответственного на инициатора", "Очистка техполей и статусов согласования", "Контроль лимита в 5 согласующих", "Для маршрута свыше 500 т.р. — наличие согласованного ТЗ", "До 100 т.р. → «Общее согласование» или первый зам ИД; иначе → «Отдел закупок»; ЕТП → «Экспертная комиссия»"]
+  },
+  "app-general": {
+    title: "Общее согласование", sp: "Заявка на закупку", sla: SLA1,
+    desc: "Поочерёдное согласование участниками списка, не более 5 человек. Применяется только для закупок до 100 т.р.",
+    acts: ["Отклонение — дело инициатору и стадия «Черновик»", "Все согласовали → первый зам ИД или согласование ИД для ЕИРЦ"]
+  },
+  "app-exp1": {
+    title: "Экспертная комиссия: инициатор", sp: "Заявка на закупку (ЕТП)", sla: SLA2,
+    desc: "Оценка бизнес-процесса, проверка аффилированности, формирование экспертного заключения.",
+    acts: ["Соответствует", "Не соответствует"]
+  },
+  "app-exp2": {
+    title: "Экспертная комиссия: отдел закупок", sp: "Заявка на закупку (ЕТП)", sla: SLA2,
+    desc: "Проверка на аффилированность и заключение со стороны отдела закупок.",
+    acts: ["Соответствует", "Не соответствует"]
+  },
+  "app-exp3": {
+    title: "Экспертная комиссия: юр. служба", sp: "Заявка на закупку (ЕТП)", sla: SLA2,
+    desc: "Проверка на аффилированность и заключение юридической службы; после обоих заключений — протокол закупочной комиссии.",
+    acts: ["Соответствует", "Не соответствует"]
+  },
+  "app-purch": {
+    title: "Отдел закупок", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Заключение по форме заявки, коды ОКПД2, комплектность документов; определяется необходимость ТЗ и состав согласующих подразделений.",
+    acts: ["Согласовывает → «Главный бухгалтер»", "На доработку → «Черновик»", "Не согласовывает → «Заявка отклонена»", "Файлы передаются в «Прочие документы»"]
+  },
+  "app-acc": {
+    title: "Главный бухгалтер", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Статьи расходов по бухгалтерскому учёту (себестоимость, прочие расходы, НМА, МА, право пользования активами) и влияние на налог на прибыль.",
+    acts: ["Заполнение «Статьи расходов» и «Влияние на налог»", "Может приложить документы", "Согласовывает → «Планово-экономический блок»"]
+  },
+  "app-econ": {
+    title: "Планово-экономический блок", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Статьи в бизнес-плане или инвестпрограмме и суммы по ним; при необходимости — новые условия оплаты.",
+    acts: ["«Статья в БП», «Сумма по закупке в БП», «Сумма всего в БП»", "Комментарий планово-экономического блока", "Согласовывает → «Отдел экономической безопасности»"]
+  },
+  "app-sec": {
+    title: "Отдел экономической безопасности", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Проверяет верификацию компании и данные предыдущих этапов, заполняет заключение СБ.",
+    acts: ["Заполнение «Заключение СБ по предлагаемой закупке»", "Согласовывает → «Первый зам. ИД»"]
+  },
+  "app-first": {
+    title: "Первый зам. ИД", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Изучает сводную информацию, замечания СЭБ и ФЭУ. Для закупок до 100 т.р. в компаниях, отличных от ЕИРЦ, может отправить руководителю компании.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает", "Отмечает необходимость согласования руководителем (до 100 т.р.)"]
+  },
+  "app-head": {
+    title: "Руководитель компании", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Согласование руководителем компании для закупок до 100 т.р. при соответствующей отметке первого зама ИД.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "app-exec": {
+    title: "Исполнительный директор", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Согласование заявки внутри предприятия; далее — контур ТЭП или финал в зависимости от маршрута.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "app-tep1": {
+    title: "Первый зам. ГД — ИД ТЭП", sp: "Заявка на закупку (ТЭП)", sla: SLA2,
+    desc: "Проверяет целесообразность закупки, может привлечь специалистов ТЭП или делегировать согласование профильному специалисту.",
+    acts: ["Согласовывает", "Делегирует профильному специалисту", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "app-spec": {
+    title: "Профильный специалист", sp: "Заявка на закупку (ТЭП)", sla: SLA2,
+    desc: "Согласование, полученное делегированием; процесс перезапускается на этого сотрудника.",
+    acts: ["Согласовывает", "Возвращает на доработку", "Не согласовывает"]
+  },
+  "app-final": {
+    title: "Лист согласования заявки", sp: "Финал", sla: null,
+    desc: "Финал успешного согласования: фиксируются все участники, инициатор получает уведомление.",
+    acts: ["Формирование листа согласования", "Смена ответственного на инициатора"]
+  },
+  "app-purch2": {
+    title: "Отдел закупок — документация", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Закупочная документация: протоколы, расчёт НМЦ, извещения.",
+    acts: ["Готовит или проверяет документацию", "Передаёт комплект в юридический блок"]
+  },
+  "app-teppurch": {
+    title: "Дирекция по закупкам ТЭП", sp: "Заявка на закупку (ТЭП)", sla: SLA2,
+    desc: "Закупочная документация в контуре ТЭП: протоколы, расчёт НМЦ, извещения.",
+    acts: ["Проверяет документацию", "Передаёт в юридический блок"]
+  },
+  "app-legal": {
+    title: "Юридический блок", sp: "Заявка на закупку", sla: SLA2,
+    desc: "Проверяет или самостоятельно готовит проект договора, приобщает подписанный договор к заявке.",
+    acts: ["Согласовывает", "Возвращает на доработку"]
+  }
+};
+
+const TZ_CHAIN = ["tz-new", "tz-general", "tz-chief", "tz-curator", "tz-purch", "tz-first", "tz-ok"];
+const APP_100 = ["app-init", "app-draft", "app-purch", "app-acc", "app-econ", "app-sec", "app-first", "app-exec", "app-final", "app-purch2", "app-legal"];
+const APP_500 = ["app-init", "app-draft", "app-purch", "app-acc", "app-econ", "app-sec", "app-first", "app-exec", "app-tep1", "app-spec", "app-final", "app-teppurch", "app-legal"];
+const APP_ETP = ["app-init", "app-draft", "app-exp1", "app-exp2", "app-exp3", "app-purch", "app-acc", "app-econ", "app-sec", "app-first", "app-exec", "app-final", "app-purch2", "app-legal"];
+
+const ROUTES = [
+  {
+    key: "u100", label: "До 100 000 ₽", note: "Служебная записка и лист согласования",
+    blocks: [{ title: "Служебная записка", steps: ["sz-init", "sz-cur1", "sz-cur2", "sz-cur3", "sz-head", "sz-final"] }]
+  },
+  {
+    key: "m100", label: "100 000 – 500 000 ₽", note: "ТЗ и заявка, без контура ТЭП",
+    blocks: [{ title: "Техническое задание", steps: TZ_CHAIN }, { title: "Заявка на закупку", steps: APP_100 }]
+  },
+  {
+    key: "m500", label: "Свыше 500 000 ₽", note: "ТЗ обязательно, согласование в контуре ТЭП",
+    blocks: [{ title: "Техническое задание", steps: TZ_CHAIN }, { title: "Заявка на закупку", steps: APP_500 }]
+  },
+  {
+    key: "etp", label: "ЕТП", note: "Экспертная комиссия, 2 рабочих дня на этап",
+    blocks: [{ title: "Техническое задание", steps: TZ_CHAIN }, { title: "Заявка на закупку через ЕТП", steps: APP_ETP }]
+  }
+];
+
+const TYPES = {
+  notify: { label: "Уведомление", letter: "У" },
+  task: { label: "Дело", letter: "Д" },
+  route: { label: "Маршрутизация", letter: "М" },
+  doc: { label: "Документ", letter: "Ф" },
+  check: { label: "Проверка", letter: "П" }
+};
+
+const AUTOS = [
+  { id: "a01", type: "notify", stage: ["tz-new"], sla: SLA1, title: "Ежедневное напоминание о незапущенном ТЗ",
+    text: "«Вы до сих пор не отправили на согласование ТЗ – заполните поля: «Краткое описание ТЗ», «Проект ТЗ», при необходимости – укажите нужное количество сотрудников в поле «Согласующие». После этого установите флажок в поле «Отправить на согласование».»" },
+  { id: "a02", type: "task", stage: ["tz-new"], title: "Дело инициатору при создании ТЗ",
+    text: "«Уточните список согласующих (до 5 человек), добавьте описание ТЗ и сам проект ТЗ в соответствующие поля карточки. После добавления – установите флажок в поле «Отправить на согласование» и сохраните карточку»." },
+  { id: "a03", type: "route", stage: ["tz-new"], title: "Автопереход по готовности",
+    text: "При «Отправить на согласование» = «Да»: есть согласующие → «Общее согласование», нет → «Согласование главным инженером». Поле «Инициатор заявки» = ответственный, создавший карточку." },
+  { id: "a04", type: "notify", stage: ["tz-general"], sla: SLA1, title: "Цикл согласования до 5 человек",
+    text: "Каждый согласующий по очереди становится ответственным: «Согласуйте проект ТЗ {Ссылка на элемент}. Инициатор заявки: {Инициатор}, дата формирования: {Дата создания}»." },
+  { id: "a05", type: "notify", stage: ["tz-general"], title: "Результат согласования инициатору",
+    text: "«Ваше техническое задание {Ссылка на карточку} согласовано {Ответственный}» или «Ваше техническое задание {Ссылка на карточку} не согласовано {Ответственный}». При отказе — дело с причиной и стадия «Новое ТЗ»." },
+  { id: "a06", type: "notify", stage: ["tz-chief", "tz-curator", "tz-purch", "tz-first"], sla: SLA1, title: "Уведомление ответственному и контроль 1 рабочего дня",
+    text: "«Вам поступило на согласование техническое задание {Ссылка на карточку}. Также, вы можете перейти непосредственно к процедуре согласования {Ссылка на бизнес-процесс}». Через 1 р.д.: «До сих пор не согласовано техническое задание {Ссылка на карточку}. Текущий ответственный: {Ответственный}»." },
+  { id: "a07", type: "route", stage: ["tz-chief"], title: "Главный инженер и курирующее подразделение",
+    text: "Ответственный определяется по полю «Закупающее подразделение» из СП «Руководители подразделений». Запрос: требуется ли предварительное согласование курирующим подразделением (да/нет)." },
+  { id: "a08", type: "route", stage: ["tz-purch"], title: "Ветвление ЕИРЦ / не ЕИРЦ",
+    text: "После согласования отделом закупок: «Тип маршрута (тех.)» = «не ЕИРЦ» → «Согласование первым замом ИД», «ЕИРЦ» → «Согласование руководителем»." },
+  { id: "a09", type: "doc", stage: ["tz-ok"], title: "Лист согласования ТЗ по шаблону",
+    text: "Документ с ФИО, должностью и датой каждого участника, резолюция «Согласовано». Файл прикрепляется к ТЗ и передаётся в связанную заявку; временные элементы СП «Участники согласования» удаляются." },
+  { id: "a10", type: "notify", stage: ["tz-ok"], title: "Уведомление о согласовании ТЗ",
+    text: "«Ваше ТЗ {Ссылка на карточку} согласовано». Ответственный меняется на инициатора." },
+  { id: "a11", type: "task", stage: ["tz-general"], title: "Дело при отклонении ТЗ",
+    text: "«Техническое задание было отклонено {Ответственный} с указанием причины: {Комментарий}. Примите меры по устранению замечаний и отправьте на согласование повторно, проверив все необходимые поля.» Стадия «Новое ТЗ»." },
+  { id: "a12", type: "task", stage: ["tz-fail"], title: "Контроль причины при переводе в «ТЗ отклонено»",
+    text: "Если предыдущая стадия «Новое ТЗ» — причина должна быть «Отменено инициатором». Если «Общее согласование» — ставится дело инициатору с ФИО отклонившего, и стадия меняется на «Новое ТЗ»." },
+  { id: "a13", type: "task", stage: ["app-init"], title: "Дело на заполнение заявки",
+    text: "«Заполните в заявке данные о: компании, виде закупки, наименовании и цели закупки. Укажите подразделение(-я), для которых проводится закупка, ожидаемый срок закупки, сумму с НДС и без НДС. Зафиксируйте предполагаемый способ закупки, обоснуйте его. Перечислите предлагаемые условия договора, включая условия оплаты и предлагаемую дату поставки. Приложите имеющиеся коммерческие предложения, счет-фактуры и спецификации. Выберите, при необходимости, согласующих (только для закупок до 100 т.р.). По готовности – отметьте галочкой «Отправить на согласование».» Срок — 1 рабочий день." },
+  { id: "a14", type: "route", stage: ["app-init", "app-draft"], title: "Автопереименование карточки",
+    text: "«Заявка на закупку {Маршрут закупки} №{Текущий год}-{ID} для {Компания}». Если заполнена только компания или только маршрут — шаблон сокращается." },
+  { id: "a15", type: "route", stage: ["app-draft"], title: "Очистка техполей и сброс флага",
+    text: "«Отправить на согласование» = «Нет», очистка «Участники согласования (тех.)» и статусов ПЗИД / ЗГДКБ / ЗГДЭФ, смена ответственного на инициатора." },
+  { id: "a16", type: "notify", stage: ["app-draft"], sla: SLA1, title: "Контроль стадии «Черновик»",
+    text: "Через 1 рабочий день: «Заявка на закупку {Ссылка на карточку} более суток находится на этапе «Черновик». Дополните карточку необходимой информацией и отправьте её на согласование.»" },
+  { id: "a17", type: "notify", stage: ["app-draft"], title: "Лимит согласующих — первые 5",
+    text: "«Вы добавили {Согласующие: количество} сотрудников, но в процедуре согласования будут учтены только первые 5 из них. Если требуется – измените их состав, предварительно удалив всех из поля.»" },
+  { id: "a18", type: "task", stage: ["app-draft"], title: "Обязательность ТЗ для закупок свыше 500 т.р.",
+    text: "«Для закупок свыше 500 тысяч рублей наличие согласованного ТЗ – обязательно. Если вы ещё не согласовали ТЗ – проведите процедуру его согласования ДО отправки на согласование самой заявки на закупку.»" },
+  { id: "a19", type: "check", stage: ["app-draft"], title: "Верификация единственного поставщика",
+    text: "Если способ закупки «Единый поставщик»: получить ИНН, статус и дату следующей верификации из карточки компании, записать в поля и опубликовать комментарий в таймлайне: «Для единственного поставщика получены сведения по статусу верификации: {Статус верификации} {Дата верификации}.»" },
+  { id: "a20", type: "route", stage: ["app-draft"], title: "Маршрутизация при отправке",
+    text: "До 100 т.р. с согласующими → «Общее согласование»; до 100 т.р. без них → первый зам ИД (для ЕИРЦ — согласование ИД); 100–500 и свыше 500 → «Отдел закупок»; ЕТП → «Экспертная комиссия»." },
+  { id: "a21", type: "notify", stage: ["app-general"], sla: SLA1, title: "Цикл общего согласования",
+    text: "«Вам поступила на согласование заявка на закупку {Ссылка на карточку}. Также, вы можете перейти непосредственно к процедуре согласования {Ссылка на бизнес-процесс}». Поочерёдное согласование до 5 человек; при отклонении — дело инициатору и стадия «Черновик». Контроль: «До сих пор не согласована заявка на закупку {Ссылка на карточку}. Текущий ответственный: {Ответственный}»." },
+  { id: "a22", type: "notify", stage: ["app-purch", "app-acc", "app-econ", "app-sec", "app-first", "app-head", "app-exec", "app-tep1", "app-spec", "app-teppurch", "app-legal", "app-purch2"], sla: SLA2, title: "Уведомление ответственному и контроль 2 рабочих дней",
+    text: "«Вам поступила на согласование заявка на закупку {Ссылка на карточку}. Также, вы можете перейти непосредственно к процедуре согласования {Ссылка на бизнес-процесс}» — для первого попадания на стадию; «Вам повторно поступила на согласование заявка на закупку {Ссылка на карточку}. Комментарий инициатора: {Комментарий инициатора}» — для повторного. Через 2 р.д.: «До сих пор не согласована заявка на закупку {Ссылка на карточку}. Текущий ответственный: {Ответственный}»." },
+  { id: "a23", type: "check", stage: ["app-exp1", "app-exp2", "app-exp3"], sla: SLA2, title: "Аффилированность и экспертное заключение",
+    text: "«Оцените, проверьте на аффилированность и сформируйте заключение на заявку {Ссылка на элемент}. Инициатор заявки: {Инициатор}, дата формирования: {Дата создания}. Прикрепите, при необходимости, файлы.» Контроль 2 рабочих дня. После обоих заключений — стадия «Отдел закупок»." },
+  { id: "a24", type: "doc", stage: ["app-final"], title: "Лист согласования заявки",
+    text: "Формирование листа согласования по всем участникам и смена ответственного на инициатора." },
+  { id: "a25", type: "task", stage: ["app-purch", "app-acc", "app-econ", "app-sec", "app-first", "app-head", "app-exec", "app-tep1", "app-spec", "app-teppurch", "app-legal"], title: "Дело при возврате на доработку",
+    text: "«Заявка на закупку была отклонена {Ответственный} с указанием причины: {Комментарий}. Примите меры по устранению замечаний и отправьте на согласование повторно, проверив все необходимые поля.» Стадия «Черновик»." },
+  { id: "a26", type: "route", stage: ["app-tep1"], title: "Делегирование профильному специалисту",
+    text: "При делегировании текущий процесс согласования завершается, ответственным становится сотрудник из поля «Делегировать сотруднику», процесс запускается заново." }
+];
+
+function stageTitle(id){ return STAGES[id] ? STAGES[id].title : id; }
+function autosForStage(id){ return AUTOS.filter(function(a){ return a.stage.indexOf(id) !== -1; }); }
+
+function autoItem(a, withStage){
+  var t = TYPES[a.type];
+  var stageTag = "";
+  if (withStage){
+    stageTag = '<span class="auto-stage">' + esc(stageTitle(a.stage[0])) + (a.stage.length > 1 ? " +" + (a.stage.length - 1) : "") + '</span>';
+  }
+  return '<div class="auto">' +
+    '<div class="auto-badge ' + a.type + '">' + t.letter + '</div>' +
+    '<div class="auto-body">' +
+      '<div class="auto-top"><span class="auto-type">' + t.label + '</span>' + stageTag + '</div>' +
+      '<div class="auto-title">' + esc(a.title) + '</div>' +
+      '<div class="auto-text">' + esc(a.text) + '</div>' +
+      (a.sla ? '<div class="auto-sla">Контроль: ' + esc(a.sla) + '</div>' : '') +
+    '</div>' +
+  '</div>';
+}
+
+function renderRoutes(){
+  var route = ROUTES.find(function(r){ return r.key === state.route; }) || ROUTES[2];
+  var stepsTotal = route.blocks.reduce(function(n, b){ return n + b.steps.length; }, 0);
+
+  document.getElementById("route-tabs").innerHTML = ROUTES.map(function(r){
+    var n = r.blocks.reduce(function(s, b){ return s + b.steps.length; }, 0);
+    return '<button class="route-tab' + (r.key === state.route ? " is-active" : "") + '" data-route="' + r.key + '">' +
+      '<div class="rt-name">' + esc(r.label) + '</div>' +
+      '<div class="rt-note">' + esc(r.note) + '</div>' +
+      '<div class="rt-count">' + n + ' ' + plural(n, "этап", "этапа", "этапов") + '</div>' +
+    '</button>';
+  }).join("");
+
+  var html = "";
+  route.blocks.forEach(function(b){
+    html += '<div class="block-title">' + esc(b.title) + '<span class="bt-line"></span>' + b.steps.length + ' ' + plural(b.steps.length, "этап", "этапа", "этапов") + '</div>';
+    html += '<div class="chain">';
+    b.steps.forEach(function(id, i){
+      var s = STAGES[id];
+      if (!s) return;
+      var n = autosForStage(id).length;
+      html += '<button class="step' + (id === state.step ? " is-active" : "") + '" data-step="' + id + '">' +
+        '<div class="st-num">' + (i + 1) + '</div>' +
+        '<div class="st-role">' + esc(s.title) + '</div>' +
+        '<div class="st-note">' + esc(s.sp) + '</div>' +
+        '<div class="st-sla' + (s.sla ? "" : " none") + '">' + esc(s.sla || "без контроля срока") + '</div>' +
+        (n ? '<div class="st-auto">⚙ ' + n + ' ' + plural(n, "автоматизация", "автоматизации", "автоматизаций") + '</div>' : '') +
+      '</button>';
+    });
+    html += '</div>';
+  });
+  document.getElementById("route-blocks").innerHTML = html;
+  renderRouteDetail();
+}
+
+function renderRouteDetail(){
+  var s = STAGES[state.step];
+  if (!s) return;
+  var autos = autosForStage(state.step);
+  var html = '<div class="card">' +
+      '<div class="card-head"><h3>' + esc(s.title) + '</h3><span class="sub">' + esc(s.sp) + '</span></div>' +
+      '<div class="d-body"><div class="d-sub">' + esc(s.desc) + '</div>' +
+        '<ul class="d-list">' + s.acts.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join("") + '</ul>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-head"><h2>Автоматизация на стадии</h2><span class="sub">' + autos.length + ' ' + plural(autos.length, "элемент", "элемента", "элементов") + '</span></div>' +
+      '<div class="card-body flush">' + (autos.length ? autos.map(function(a){ return autoItem(a, false); }).join("") : '<div class="empty">Отдельных автоматизаций на этой стадии в ЛТ нет.</div>') + '</div>' +
+    '</div>';
+  document.getElementById("route-detail").innerHTML = html;
+}
+
+function renderAutomations(){
+  var counts = { all: AUTOS.length };
+  Object.keys(TYPES).forEach(function(k){ counts[k] = AUTOS.filter(function(a){ return a.type === k; }).length; });
+
+  var chips = '<button class="chip' + (state.autoFilter === "all" ? " is-active" : "") + '" data-afilter="all">Все<b>' + counts.all + '</b></button>';
+  Object.keys(TYPES).forEach(function(k){
+    chips += '<button class="chip' + (state.autoFilter === k ? " is-active" : "") + '" data-afilter="' + k + '">' + TYPES[k].label + '<b>' + counts[k] + '</b></button>';
+  });
+  document.getElementById("auto-filters").innerHTML = chips;
+
+  var list = AUTOS.filter(function(a){ return state.autoFilter === "all" || a.type === state.autoFilter; });
+  document.getElementById("auto-count-sub").textContent = list.length + " из " + AUTOS.length + " · по ЛТ, ещё не настроено в портале";
+  document.getElementById("auto-list").innerHTML = list.length
+    ? list.map(function(a){ return autoItem(a, true); }).join("")
+    : '<div class="empty">В этой группе автоматизаций нет.</div>';
+}
+
+function renderExpectedTasks(){
+  var deals = AUTOS.filter(function(a){ return a.type === "task"; });
+  document.getElementById("expected-tasks").innerHTML = deals.map(function(a){
+    return '<div class="t-row" style="cursor:default">' +
+      '<span class="t-dot" style="background:var(--orange)"></span>' +
+      '<div class="t-main">' +
+        '<div class="t-title" style="cursor:default">' + esc(a.title) + '</div>' +
+        '<div class="t-meta"><span class="pill" style="background:#fff6e3;color:#a87400">' + esc(stageTitle(a.stage[0])) + '</span><span>создаёт автоматизация</span></div>' +
+        '<div class="n-text" style="margin-top:7px;font-size:12.5px">' + esc(a.text) + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+/* ---------- переключение ---------- */
+function setTab(tab){
+  state.tab = tab;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("is-active", b.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + tab));
+  document.querySelectorAll(".rail-btn[data-nav]").forEach(b => b.classList.toggle("is-active", b.dataset.nav === tab));
+  if (tab === "tasks") renderTasks();
+  if (tab === "purchases") renderPurchases();
+  if (tab === "analytics") renderAnalytics();
+  if (tab === "overview") renderOverview();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+/* ---------- события ---------- */
+document.addEventListener("click", function(e){
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn){ setTab(tabBtn.dataset.tab); return; }
+
+  const navBtn = e.target.closest("[data-nav]");
+  if (navBtn){ setTab(navBtn.dataset.nav); return; }
+
+  const goto = e.target.closest("[data-goto]");
+  if (goto){ e.preventDefault(); setTab(goto.dataset.goto); return; }
+
+  const roleBtn = e.target.closest("[data-role]");
+  if (roleBtn){ state.role = roleBtn.dataset.role; renderTasks(); return; }
+
+  const kindBtn = e.target.closest("[data-kind]");
+  if (kindBtn){ state.kind = kindBtn.dataset.kind; renderTasks(); return; }
+
+  const segBtn = e.target.closest("[data-seg]");
+  if (segBtn){
+    state.segment = state.segment === segBtn.dataset.seg ? "all" : segBtn.dataset.seg;
+    renderOverview();
+    return;
+  }
+
+  const psegBtn = e.target.closest("[data-pseg]");
+  if (psegBtn){ state.pSegment = psegBtn.dataset.pseg; renderPurchases(); return; }
+
+  const pdateBtn = e.target.closest("[data-pdate]");
+  if (pdateBtn){ state.pDate = pdateBtn.dataset.pdate; renderPurchases(); return; }
+
+  const periodBtn = e.target.closest("[data-period]");
+  if (periodBtn){ state.period = periodBtn.dataset.period; renderAnalytics(); return; }
+
+  const row = e.target.closest(".t-row");
+  if (row && row.dataset.taskHref && !e.target.closest("a")){
+    window.open(row.dataset.taskHref, "_blank", "noopener");
+  }
+});
+
+document.getElementById("task-search").addEventListener("input", function(e){
+  state.q = e.target.value.trim();
+  renderTasks();
+});
+
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+document.getElementById("btn-refresh").addEventListener("click", function(){
+  toast("Прототип: демонстрационные данные по ЛТ встроены в файл. Пересборка — по запросу.");
+});
+document.getElementById("btn-print").addEventListener("click", function(){
+  window.print();
+});
+
+/* ---------- старт ---------- */
+renderKpis();
+renderOverview();
+renderTasks();
+renderPurchases();
+renderAnalytics();
+document.getElementById("tab-count-tasks").textContent = TASKS.length;
+document.getElementById("tab-count-purchases").textContent = APPS.filter(a => a.state === "awaiting").length;
+setTab("overview");
+
+/* ---------- сортировка и фильтры-селекты ---------- */
+document.getElementById("sort-field").addEventListener("change", function(e){ state.sortField = e.target.value; renderOverview(); });
+document.getElementById("sort-dir").addEventListener("change", function(e){ state.sortDir = e.target.value; renderOverview(); });
+document.getElementById("only-stuck").addEventListener("change", function(e){ state.onlyStuck = e.target.checked; renderOverview(); });
+document.getElementById("purch-selects").addEventListener("change", function(e){
+  if (e.target.id === "p-company") state.pCompany = e.target.value;
+  if (e.target.id === "p-dept") state.pDept = e.target.value;
+  if (e.target.id === "p-resp") state.pResp = e.target.value;
+  renderPurchases();
+});
+</script>
+</body>
+</html>
